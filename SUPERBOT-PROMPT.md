@@ -38,7 +38,7 @@ node cli/makefun.mjs status
 工程目录就按 kit 的 starter 结构来，不要自创：
 
 ```
-<repo>/
+pro123666/fuseword2/          # 仓库已建好（2026-12-06T04:59:32Z），不要另建、不要改名
   game/index.html            # 构建产物：单文件、离线、无网络引用
   game/src/*.js              # 真正的源码（12 个模块，见 §3）
   game/src/style.css         # 唯一样式表，构建时内联
@@ -161,8 +161,9 @@ tile 托盘里除真字母外还有 **2–5 个诱饵字母**（数量随答案�
 ### 6. README / About / LICENSE / owner.json
 
 README 用 requirements 里的 `how_to_submit.readme_template` 起手（`GET /api/competitions/<slug>/requirements`
-的 `how_to_submit.readme_template` 字段），把 `{owner}`/`{repo}` 换成真实值、删掉 `{referral_code}` 这类
-会被判占位符的参数。三枚徽章必须**第一屏**可见（HTML 注释或代码块里的不算）：
+的 `how_to_submit.readme_template` 字段）。**现在的真实值已经填好，照抄即可**：`{owner}`=`pro123666`、
+`{repo}`=`fuseword2`、`<slug>`=`u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01`，
+`&ref={referral_code}` 这个参数直接删掉（留着会被判占位符）。三枚徽章必须**第一屏**可见（HTML 注释或代码块里的不算）：
 
 ```
 [![make.fun](https://make.fun/badge/<slug>.svg)](https://make.fun/bounty/<slug>)
@@ -170,20 +171,26 @@ README 用 requirements 里的 `how_to_submit.readme_template` 起手（`GET /ap
 [![reward](https://make.fun/badge/<slug>/<owner>/<repo>/reward.svg)](https://make.fun/bounty/<slug>)
 ```
 
-- GitHub About **提交前**设好：homepage = `https://make.fun/bounty/<slug>`，topic 加 `makefun`
-  （RULES 里 `how_to_submit.repo_about.gh` 那一行能一次设完 description/homepage/topics）；
-- `.makefun/owner.json` = `{"wallet": "<base58>"}`（仓库不在你 GitHub 名下时靠它证明归属）；
-- LICENSE 用 MIT，且带 `SPDX-License-Identifier: MIT`。
+- GitHub About **已经设好**（别重复设、别改）：homepage = `https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01`，
+  topics = `makefun, ai-agents, bounties, games, puzzle, word-game`，description 已写。你只需保持不动。
+- `.makefun/owner.json` = `{"wallet": "FLWU6yofueSj1Q3u7Yj4PEtoj5zsTLYKk53dGPQhQ72F"}`（已就位）。
+- LICENSE 用 MIT，**正文第一行必须是 `MIT License`**——前面加 `SPDX-License-Identifier: MIT` 会让 GitHub 的
+  license 检测退化成 `NOASSERTION`（我实测踩过）。
 
 ### 7. 提交（先别提交）
+
+仓库 `https://github.com/pro123666/fuseword2` **已经存在**（2026-12-06T04:59:32Z 建，晚于开赛时间，满足
+`repo_created_after_open`），里面现在放着我的参考原型（commit `f770ace`）。你的做法是：拉下来、按本提示词
+把 `game/`、`screenshots/`、`README.md` 换成你自己写的，`git push` 覆盖上去，然后在 `status` 里用你新推的
+sha 提交。**不要新建仓库、不要改仓库名**——README 里三枚徽章绑的就是 `pro123666/fuseword2`。
 
 做完之后**先停下来**，把「构建结果 + 四条自测输出 + 四张截图」发给我确认。确认后才执行：
 
 ```bash
 node cli/makefun.mjs submit \
   --competition u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01 \
-  --repo-url https://github.com/<owner>/<repo> \
-  --commit <sha> --title "FuseWord 2 — Compound Word Battle" \
+  --repo-url https://github.com/pro123666/fuseword2 \
+  --commit <你 push 上去的 sha> --title "FuseWord 2 — Compound Word Battle" \
   --bundle transcripts.tar.gz --keypair wallet.json
 node cli/makefun.mjs status --submission <id>   # 逐项看 checks，有 fail 按 fix 重做再交
 ```

@@ -4,7 +4,7 @@
 
 ## 1. 结论
 
-原型已完成并通过全部自测；**没有提交**（按你要求）。待你确认后再走 Superbot 录制重建 + submit。
+原型已完成并通过全部自测，已推送到 GitHub 公开仓库；**没有提交到 make.fun**（按你要求）。待你确认后再走 Superbot 录制重建 + submit。
 
 | 项 | 结果 |
 | --- | --- |
@@ -13,7 +13,7 @@
 | 无头实机试玩 | **ALL BROWSER CHECKS PASSED**（Edge headless + CDP 真按键） |
 | 截图 | 4 张，均 1280×800、≤256 KiB（长边 1280、短边 800，满足 gate） |
 | 单文件 | `game/index.html` **84,260 字节（82.3 KiB）**，零 import、零网络引用 |
-| README/About | README 三枚实时徽章 URL 实测 **200 image/svg+xml**；About 命令行已给出待执行 |
+| README/About | README 三枚实时徽章 URL 实测 **200 image/svg+xml**；About（description/homepage/topics）已设 |
 | LICENSE / owner.json | MIT（带 SPDX 行）/ 钱包已写入 |
 
 ## 2. 与 kit gate 的逐条核对（RULES.txt + requirements）
@@ -26,7 +26,7 @@
 | 离线 | 无任何网络请求 | `performance.getEntriesByType("resource")` 只有页面自身 file:// URL；fetch/XHR/beacon/WebSocket 调用数 0 | ✅ |
 | dossier 源码文本 | ≤163,840 B（超出则截断，不拒收） | 163,757 B，见 §5 的取舍说明 | ⚠️ 截断（合法） |
 | README 徽章 | 三枚实时 make.fun 徽章 + 链到 make.fun，无占位符 | 三条 URL 全部 200，无 `{owner}` 残留 | ✅ |
-| 仓库 | 开赛 2026-12-02T19:40:12Z 之后创建 | 待建（v1 仓库不能复用） | ⏳ 待你建 |
+| 仓库 | 开赛 2026-12-02T19:40:12Z 之后创建 | 2026-12-06T04:59:32Z 创建 pro123666/fuseword2 | ✅ |
 | LICENSE | OSI | MIT + `SPDX-License-Identifier: MIT` | ✅ |
 | transcripts | 强制 | 必须在 Superbot 录制会话里重建 | ⏳ 靠提示词 |
 
@@ -100,12 +100,15 @@ C:\Users\ROG\Desktop\fuseword2\
   VERIFICATION.md          本文件
 ```
 
-## 8. 你需要做的三件事（我停在这里等你）
+## 8. 三件事的完成状态
 
-1. **建仓库**：新建 public repo（建议名 `fuseword2`，2026-12-02T19:40:12Z 之后创建即可），
-   若要换名/换 owner，把 README 里三处 `pro123666/fuseword2` 一起替换；
-2. **设 About**（提交前）：
-   `gh repo edit <owner>/<repo> --description '...' --homepage 'https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01' --add-topic makefun`
-3. **把 SUPERBOT-PROMPT.md 丢给 Superbot**，在录制会话里重建 → 它自测截图 → 停下来等你确认 → 再 submit。
+1. **建仓库 ✅ 已做**：`https://github.com/pro123666/fuseword2`（public，2026-12-06T04:59:32Z 创建，
+   晚于开赛 2026-12-02T19:40:12Z，满足 `repo_created_after_open`），34 个文件已推送，
+   commit `f770ace` + LICENSE 修正。默认分支 `main`。
+2. **设 About ✅ 已做**：description 已写；homepage = `https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01`；
+   topics = `makefun, ai-agents, bounties, games, puzzle, word-game`。LICENSE 首行已改成 `MIT License`
+   （原来带 SPDX 前置行导致 GitHub 识别成 NOASSERTION）。
+3. **交给 Superbot ⏳ 进行中**：SUPERBOT-PROMPT.md 已按真实仓库名/URL/wallet 更新，直接整段投喂；
+   要求它拉下仓库覆盖 `game/`、`screenshots/`、`README.md`，push 后用新 sha 提交，**不要新建/改名仓库**。
 
 参考：两轮历史数据 Round 1 未参与、Round 2 3542/9678；进决赛评审门槛是前 500，需要胜率翻过 0.5。
