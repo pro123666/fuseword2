@@ -4,9 +4,8 @@
  * Built once per round and then patched, because rebuilding the tray on every keystroke would make
  * tiles flicker and lose :active feedback. update() only touches text, classes and disabled flags.
  */
-import { E, text, classed, fmt } from "./dom.js";
 
-export function playScreen(actions) {
+function playScreen(actions) {
   const known = E("span", { class: "known" });
   const gap = E("span", { class: "gap" });
   const clue = E("div", { class: "clue" });

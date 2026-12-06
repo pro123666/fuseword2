@@ -7,7 +7,6 @@
  * `window.__fuse` exposes the live instance for the headless test harness; it is one reference,
  * not a second API.
  */
-import { createGame } from "./game.js";
 
 const params = new URLSearchParams(location.search);
 const shot = params.get("shot");

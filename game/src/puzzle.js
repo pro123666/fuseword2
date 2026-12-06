@@ -6,14 +6,12 @@
  * letters of the hidden half plus decoys. The player assembles the hidden half. Decoys are drawn
  * from letters that are NOT in the answer, so a tray never has two tiles that both work.
  */
-import { WORDS } from "./bank.js";
-import { pick, pickMany, shuffle } from "./rng.js";
 
 /** Letters weighted the way they actually appear in English, so decoys feel plausible. */
 const DECOY_ALPHABET = "eeeeeetttttaaaaaooooiiinnnssshhrrddllccuummppffggwwyybbvvkkxjqz";
 
 /** How many decoys a tray gets: small trays for 3-letter answers, wide ones for 8-letter answers. */
-export function decoyCount(answerLength) {
+function decoyCount(answerLength) {
   if (answerLength <= 3) return 2;
   if (answerLength <= 5) return 3;
   if (answerLength <= 6) return 4;
@@ -21,7 +19,7 @@ export function decoyCount(answerLength) {
 }
 
 /** Index by the length of the hidden half, which is what the level bands key off. */
-export const BY_LENGTH = (() => {
+const BY_LENGTH = (() => {
   const map = new Map();
   for (const [first, second, clue] of WORDS) {
     const row = { first, second, clue, answer: first + second, length: second.length };
@@ -31,10 +29,10 @@ export const BY_LENGTH = (() => {
   return map;
 })();
 
-export const LENGTHS = [...BY_LENGTH.keys()].sort((a, b) => a - b);
+const LENGTHS = [...BY_LENGTH.keys()].sort((a, b) => a - b);
 
 /** Every compound whose hidden half has exactly `letters` letters. */
-export function wordsWithLetters(letters) {
+function wordsWithLetters(letters) {
   return BY_LENGTH.get(letters) || [];
 }
 
@@ -44,7 +42,7 @@ export function wordsWithLetters(letters) {
  * @param {object} opts { letters: number, used: Set<string> } — `letters` pins the band,
  *        `used` stops a run from repeating a compound it already served.
  */
-export function makeRound(rng, opts = {}) {
+function makeRound(rng, opts = {}) {
   const letters = clampLetters(opts.letters);
   const used = opts.used || new Set();
   let pool = wordsWithLetters(letters).filter((w) => !used.has(w.answer));
@@ -88,7 +86,7 @@ function clampLetters(letters) {
  *   { state: "correct" } | { state: "partial" } | { state: "wrong", at: index }
  * "partial" = right so far but not finished, which is the only feedback a forgiving game needs.
  */
-export function checkPick(round, picked) {
+function checkPick(round, picked) {
   const target = round.second;
   const sofar = picked.map((t) => t.ch).join("");
   if (sofar.length > target.length) return { state: "wrong", at: target.length };
@@ -102,7 +100,7 @@ export function checkPick(round, picked) {
 }
 
 /** Revealing the next letter is the hint: it costs nothing in Campaign/Daily, a life in Blitz. */
-export function revealNext(round) {
+function revealNext(round) {
   if (round.hintAt >= round.second.length) return null;
   const ch = round.second[round.hintAt];
   round.hintAt += 1;
@@ -110,7 +108,7 @@ export function revealNext(round) {
 }
 
 /** A run of rounds for a mode: pure, seeded, repeatable. */
-export function buildRun(rng, count, lettersFor, used = new Set()) {
+function buildRun(rng, count, lettersFor, used = new Set()) {
   const rounds = [];
   for (let i = 0; i < count; i += 1) {
     rounds.push(makeRound(rng, { letters: lettersFor(i), used }));
@@ -118,4 +116,3 @@ export function buildRun(rng, count, lettersFor, used = new Set()) {
   return rounds;
 }
 
-export { pickMany };

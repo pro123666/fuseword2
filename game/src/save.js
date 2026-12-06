@@ -5,8 +5,6 @@
  * daily streak and which badges are earned. Everything else is rebuilt at boot, so a corrupted or
  * half-written save can only ever cost a score, never a crash.
  */
-import { SAVE_KEY } from "./config.js";
-import { dateKey, daysBetween } from "./rng.js";
 
 const BLANK = {
   version: 1,
@@ -20,11 +18,11 @@ const BLANK = {
 
 let cache = null;
 
-export function blankSave() {
+function blankSave() {
   return JSON.parse(JSON.stringify(BLANK));
 }
 
-export function loadSave() {
+function loadSave() {
   if (cache) return cache;
   let parsed = null;
   try {
@@ -65,14 +63,14 @@ function commit() {
   return cache;
 }
 
-export function patch(mutator) {
+function patch(mutator) {
   const save = loadSave();
   mutator(save);
   return commit();
 }
 
 /** Returns true when this run is a new personal best for the mode. */
-export function recordRun(mode, score) {
+function recordRun(mode, score) {
   let improved = false;
   patch((save) => {
     save.totals.runs += 1;
@@ -86,19 +84,19 @@ export function recordRun(mode, score) {
   return improved;
 }
 
-export function addSolves(count) {
+function addSolves(count) {
   patch((save) => {
     save.totals.solves += count;
   });
 }
 
-export function addHints(count) {
+function addHints(count) {
   patch((save) => {
     save.totals.hints += count;
   });
 }
 
-export function setCampaignLevel(level, bestStageScore) {
+function setCampaignLevel(level, bestStageScore) {
   patch((save) => {
     save.campaign.level = Math.max(save.campaign.level, level);
     save.campaign.best = Math.max(save.campaign.best, bestStageScore || 0);
@@ -109,7 +107,7 @@ export function setCampaignLevel(level, bestStageScore) {
  * Daily bookkeeping. Returns { streak, firstToday } — firstToday is false when the player already
  * played today, which the UI uses to show "come back tomorrow" instead of a second attempt.
  */
-export function recordDaily(score, clean, today = dateKey()) {
+function recordDaily(score, clean, today = dateKey()) {
   const save = loadSave();
   const firstToday = !save.daily.played[today];
   if (!firstToday) return { streak: save.daily.streak, firstToday: false };
@@ -133,13 +131,13 @@ export function recordDaily(score, clean, today = dateKey()) {
   return { streak, firstToday: true };
 }
 
-export function dailyPlayed(today = dateKey()) {
+function dailyPlayed(today = dateKey()) {
   const save = loadSave();
   return !!save.daily.played[today];
 }
 
 /** Awards one badge; returns true only the first time, so callers can fire the badge sound once. */
-export function unlockBadge(id) {
+function unlockBadge(id) {
   const save = loadSave();
   if (save.badges.includes(id)) return false;
   patch((s) => {
@@ -148,6 +146,6 @@ export function unlockBadge(id) {
   return true;
 }
 
-export function badges() {
+function badges() {
   return loadSave().badges.slice();
 }

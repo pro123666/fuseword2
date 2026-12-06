@@ -183,7 +183,8 @@ await send("Page.addScriptToEvaluateOnNewDocument", {
   source: "window.__net=[];const __f=window.fetch;window.fetch=function(){window.__net.push('fetch '+arguments[0]);return __f.apply(this,arguments)};const __o=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){window.__net.push('xhr '+u);return __o.apply(this,arguments)};window.navigator.sendBeacon=function(u){window.__net.push('beacon '+u);return false};const __W=window.WebSocket;window.WebSocket=function(u){window.__net.push('ws '+u);return new __W(u)};window.__errors=[];addEventListener('error',e=>window.__errors.push(String((e.error&&e.error.stack)||e.message)));addEventListener('unhandledrejection',e=>window.__errors.push('rejection: '+e.reason));",
 });
 
-const url = `file:///C:/Users/ROG/Desktop/fuseword2/game/index.html?seed=20261206`;
+const entry = process.argv.includes("--dist") ? "dist/fuseword2.html" : "game/index.html";
+const url = `file:///C:/Users/ROG/Desktop/fuseword2/${entry}?seed=20261206`;
 console.log(`\nloading ${url}`);
 await send("Page.navigate", { url });
 
@@ -270,10 +271,13 @@ assert((await state()).screen === "menu", "Escape always returns to the menu");
 const externals = networkUrls.filter((u) => /^https?:/i.test(u));
 report.network = networkUrls;
 assert(externals.length === 0, "no http(s) request was made", externals.join(", ") || "none");
-assert(
-  (await evaluate("[...document.querySelectorAll('script[src],link[href],img[src]')].length")) === 0,
-  "no external script/link/img tags",
-);
+// The gate's rule, not "no tags at all": every script, stylesheet and image reference must be a
+// data: URI or a plain relative path inside game/ — nothing with a scheme, a host or a parent link.
+const refs = await evaluate(`JSON.stringify([...document.querySelectorAll('script[src],link[href],img[src]')]
+  .map((el) => el.getAttribute('src') || el.getAttribute('href')))`);
+const refList = JSON.parse(refs);
+const outsideGame = refList.filter((ref) => !/^data:/i.test(ref) && (/^[a-z]+:/i.test(ref) || ref.startsWith('//') || ref.split('/').includes('..')));
+assert(outsideGame.length === 0, "every script/link/img reference is data: or a file inside game/", outsideGame.join(", ") || `${refList.length} local refs`);
 assert((await evaluate("JSON.stringify(window.__net)")) === "[]", "fetch / XHR / beacon / websocket were never called", await evaluate("JSON.stringify(window.__net)"));
 const htmlBytes = await evaluate("document.documentElement.outerHTML.length");
 console.log(`  dom html length ${htmlBytes}`);

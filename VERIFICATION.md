@@ -12,7 +12,7 @@
 | 逻辑自测 | **18,749 条断言，0 失败** |
 | 无头实机试玩 | **ALL BROWSER CHECKS PASSED**（Edge headless + CDP 真按键） |
 | 截图 | 4 张，均 1280×800、≤256 KiB（长边 1280、短边 800，满足 gate） |
-| 单文件 | `game/index.html` **84,260 字节（82.3 KiB）**，零 import、零网络引用 |
+| 入口结构 | `game/index.html` **1.5 KB**（1 个样式表 + 12 个 `<script src="src/*.js">`），零 import、零网络引用；`dist/fuseword2.html` 82.3 KiB 为分享用的合订版 |
 | README/About | README 三枚实时徽章 URL 实测 **200 image/svg+xml**；About（description/homepage/topics）已设 |
 | LICENSE / owner.json | MIT（带 SPDX 行）/ 钱包已写入 |
 
@@ -22,9 +22,9 @@
 | --- | --- | --- | --- |
 | screenshots | 3–4 张，≤262144 B，长边 ≤1280、短边 ≥480 | 4 张：81577 / 48808 / 44242 / 42887 B，均 1280×800 | ✅ |
 | game/ 体积 | ≤48 MiB、≤993 文件、路径 ≤1000 B | 14 文件 / 205 KB | ✅ |
-| game/index.html | ≤1 MiB，引用仅 data: 或 game/ 内文件 | 84,260 B；DOM 内无外部 script/link/img | ✅ |
+| game/index.html | ≤1 MiB，引用仅 data: 或 game/ 内文件 | 1,522 B；12 个 script + 1 个 link 全为 game/src 内相对路径（断言按 gate 原文核对，无 scheme/host/`..`） | ✅ |
 | 离线 | 无任何网络请求 | `performance.getEntriesByType("resource")` 只有页面自身 file:// URL；fetch/XHR/beacon/WebSocket 调用数 0 | ✅ |
-| dossier 源码文本 | ≤163,840 B（超出则截断，不拒收） | 163,757 B，见 §5 的取舍说明 | ⚠️ 截断（合法） |
+| dossier 源码文本 | ≤163,840 B（超出则截断，不拒收） | **103,549 B / 101.1 KiB，无截断**（12 个模块 + index.html + style.css 全进） | ✅ |
 | README 徽章 | 三枚实时 make.fun 徽章 + 链到 make.fun，无占位符 | 三条 URL 全部 200，无 `{owner}` 残留 | ✅ |
 | 仓库 | 开赛 2026-12-02T19:40:12Z 之后创建 | 2026-12-06T04:59:32Z 创建 pro123666/fuseword2 | ✅ |
 | LICENSE | OSI | MIT + `SPDX-License-Identifier: MIT` | ✅ |
@@ -51,23 +51,30 @@
 3. `3-campaign.png` — 无计时无命数、顶栏显示 `LEVEL 1/100`、页脚 `Level 1/100`；
 4. `4-result.png` — 分数、Solved / Best combo / Accuracy / Hints / Personal best、徽章点亮、两个按钮。
 
-## 5. dossier 取舍（唯一需要你知道的妥协）
+## 5. dossier 取舍（第一版有妥协，第二版解决）
 
-判分模型只读 `buildDossier()` 产出的文本（上限 160 KiB）。我们的源码文本合计 205 KB，
-而 `game/index.html` 本身是全部模块的构建产物（重复占用 84 KB），所以 160 KiB 装不下全部 15 个文件。
+判分模型只读 `buildDossier()` 产出的文本（上限 160 KiB）。第一版的入口是把 12 个模块内联成
+**一个 84 KB 的 `game/index.html`**，它自己就吃掉一半预算，结果 `screen-play.js`、
+`screen-result.js`、`style.css` 共约 23.7 KB 被按行截断——判分器看不到两屏 UI 的代码。
 
-处理方式：把构建产物压缩（去注释/空行/缩进，模板字符串内容原样保留），index.html 从 103 KB 降到 84 KB；
-并把 `words.js` 改名为 `bank.js` 让它排进预算内。最终判分器可读到：
+第二版换了结构，问题消失：
+
+- `game/index.html` 只留 1.5 KB（一个 `<link rel="stylesheet">` + 12 个 `<script src="src/*.js">`）；
+- 12 个文件从 ES 模块改成**经典脚本**（去掉 `export` 与 `import` 行，靠全局作用域 + `defer` 保序）。
+  必须这样改：浏览器在 `file://` 下拒绝 `import`，而游戏要能双击打开；
+- 单文件合订版挪到 `dist/fuseword2.html`（82 KB），在 `game/` 之外，不计入预算。
+
+预演实测（`node tools/dossier-check.mjs`）：
 
 ```
-game/index.html 84260B   ← 整个游戏（压缩后）
-audio.js 2869 · bank.js 34934 · config.js 3346 · dom.js 2458 · game.js 20102 · main.js 1439
-puzzle.js 4434 · rng.js 1963 · save.js 4318 · screen-menu.js 4486（后半被截）
-截断：3 个文件 / 约 23.7 KB 未展示 → screen-play.js、screen-result.js、style.css
+dossier.json bytes      : 392,792 (383.6 KiB)
+text (what judge reads) : 103,549 (101.1 KiB) of 160.0 KiB cap
+truncated?              : false
+sections                : Game | Sources
 ```
 
-即：**游戏正文 + 词库 + 逻辑 + 存档 + 模式配置全部可见**，被截的是两屏 UI 代码和样式表——这三者对
-“结构/原创性”判读贡献最小。这是合法行为（kit 明确写了“超出上限的文件按行截断并标注”），不是 gate 失败。
+即 **12 个模块 + index.html + style.css 全部完整进入**，没有一行被截断，且 `index.html` 里
+显式列出了模块加载顺序，判分器读 outline 时看到的是“一个文件一件职责”的地图。
 
 ## 6. 与 v1 的对比（v1：3542 / 9678，胜率 0.457）
 

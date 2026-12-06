@@ -1,0 +1,2488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>FuseWord 2 — Compound Word Battle</title>
+<meta name="description" content="Rebuild hundreds of English compound words from two halves. Three modes: 60-second Blitz, 100-level Campaign, one seeded Daily.">
+<style>
+:root {
+--ink: #12141a;
+--paper: #f4f1e8;
+--panel: #ffffff;
+--line: #d8d2c2;
+--line-strong: #b9b09a;
+--accent: #4338ca;
+--accent-soft: #ece9fb;
+--good: #0f766e;
+--good-soft: #e3f4f1;
+--bad: #b3261e;
+--bad-soft: #fbeae8;
+--warn: #a15c00;
+--muted: #6b6455;
+--tile: #fffdf7;
+--radius: 14px;
+--shadow: 0 1px 0 rgba(18, 20, 26, 0.08), 0 8px 24px -18px rgba(18, 20, 26, 0.5);
+}
+* {
+box-sizing: border-box;
+}
+html,
+body {
+margin: 0;
+height: 100%;
+}
+body {
+background: var(--paper);
+color: var(--ink);
+font: 16px/1.45 ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+-webkit-text-size-adjust: 100%;
+text-rendering: optimizeLegibility;
+overflow: hidden;
+}
+button {
+font: inherit;
+color: inherit;
+cursor: pointer;
+border: 0;
+background: none;
+-webkit-tap-highlight-color: transparent;
+}
+.shell {
+display: flex;
+flex-direction: column;
+height: 100%;
+max-width: 1180px;
+margin: 0 auto;
+padding: 18px 22px 14px;
+gap: 12px;
+}
+/* ── top bar ──────────────────────────────────────────────────────────────── */
+.bar {
+display: flex;
+align-items: center;
+gap: 14px;
+min-height: 44px;
+}
+.brand {
+display: flex;
+align-items: baseline;
+gap: 10px;
+margin-right: auto;
+}
+.brand h1 {
+margin: 0;
+font-size: 21px;
+letter-spacing: -0.02em;
+font-weight: 800;
+}
+.brand h1 em {
+font-style: normal;
+color: var(--accent);
+}
+.brand .tag {
+font-size: 12px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(--muted);
+}
+.stats {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.pill {
+display: inline-flex;
+align-items: center;
+gap: 7px;
+padding: 7px 12px;
+border: 1px solid var(--line);
+border-radius: 999px;
+background: var(--panel);
+font-variant-numeric: tabular-nums;
+font-weight: 700;
+font-size: 14px;
+box-shadow: var(--shadow);
+}
+.pill .k {
+font-size: 11px;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(--muted);
+font-weight: 700;
+}
+.pill.is-low {
+border-color: var(--bad);
+background: var(--bad-soft);
+color: var(--bad);
+}
+.pill .lives {
+display: inline-flex;
+gap: 3px;
+font-size: 13px;
+}
+.icon-btn {
+width: 40px;
+height: 40px;
+border-radius: 12px;
+border: 1px solid var(--line);
+background: var(--panel);
+display: grid;
+place-items: center;
+font-size: 17px;
+box-shadow: var(--shadow);
+}
+.icon-btn:hover {
+border-color: var(--line-strong);
+}
+/* ── stage ────────────────────────────────────────────────────────────────── */
+.stage {
+flex: 1;
+min-height: 0;
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+align-content: center;
+gap: 12px;
+}
+.stage > * {
+width: 100%;
+margin: 0 auto;
+}
+.stage > .menu,
+.stage > .result {
+max-width: 1000px;
+}
+.stage > .play-wrap {
+max-width: 760px;
+}
+.card {
+background: var(--panel);
+border: 1px solid var(--line);
+border-radius: var(--radius);
+box-shadow: var(--shadow);
+padding: 18px 20px;
+}
+.prompt {
+display: grid;
+gap: 10px;
+}
+.wordline {
+display: flex;
+align-items: baseline;
+gap: 12px;
+font-weight: 800;
+letter-spacing: -0.03em;
+line-height: 1;
+}
+.wordline .known {
+font-size: clamp(38px, 7.4vw, 74px);
+color: var(--ink);
+}
+.wordline .gap {
+font-size: clamp(38px, 7.4vw, 74px);
+margin-left: 2px;
+color: var(--accent);
+letter-spacing: 0.02em;
+border-bottom: 5px solid var(--accent);
+padding: 0 6px 2px;
+min-width: 1.6em;
+text-align: center;
+}
+.wordline .gap .filled {
+color: var(--ink);
+}
+.wordline .gap .rest {
+color: var(--accent);
+opacity: 0.35;
+}
+.clue {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+gap: 10px;
+font-size: clamp(15px, 1.55vw, 19px);
+color: var(--muted);
+max-width: 68ch;
+}
+.clue .count {
+font-size: 11.5px;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: var(--accent);
+background: #fff;
+border: 1px solid var(--line);
+border-radius: 999px;
+padding: 2px 9px;
+white-space: nowrap;
+}
+.clue b {
+color: var(--ink);
+}
+.combo {
+display: flex;
+align-items: center;
+gap: 10px;
+font-size: 13px;
+font-weight: 700;
+letter-spacing: 0.04em;
+text-transform: uppercase;
+color: var(--muted);
+}
+.combo .track {
+flex: 0 0 190px;
+height: 8px;
+border-radius: 999px;
+background: var(--accent-soft);
+overflow: hidden;
+}
+.combo .fill {
+height: 100%;
+width: 0%;
+border-radius: 999px;
+background: var(--accent);
+transition: width 0.18s ease;
+}
+.combo .x {
+color: var(--accent);
+font-variant-numeric: tabular-nums;
+}
+/* ── play area ────────────────────────────────────────────────────────────── */
+.play {
+min-height: 0;
+display: grid;
+grid-template-rows: auto 1fr;
+gap: 14px;
+align-content: start;
+}
+.slots {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+min-height: 74px;
+align-items: center;
+}
+.slot {
+width: 62px;
+height: 68px;
+border-radius: 12px;
+border: 2px dashed var(--line-strong);
+background: #fbf9f1;
+display: grid;
+place-items: center;
+font-size: 30px;
+font-weight: 800;
+color: var(--ink);
+transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.slot.filled {
+border-style: solid;
+border-color: var(--accent);
+background: var(--accent-soft);
+animation: pop 0.16s ease;
+}
+.slot.hinted {
+border-color: var(--warn);
+background: #fdf3e0;
+color: var(--warn);
+}
+.slot.good {
+border-color: var(--good);
+background: var(--good-soft);
+}
+.slot.bad {
+border-color: var(--bad);
+background: var(--bad-soft);
+animation: shake 0.28s ease;
+}
+.tray {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+align-content: flex-start;
+}
+.tile {
+width: 62px;
+height: 68px;
+border-radius: 12px;
+background: var(--tile);
+border: 1px solid var(--line);
+border-bottom: 4px solid var(--line-strong);
+font-size: 30px;
+font-weight: 800;
+color: var(--ink);
+box-shadow: var(--shadow);
+transition: transform 0.1s ease, border-color 0.1s ease, opacity 0.1s ease;
+}
+.tile:hover {
+border-color: var(--accent);
+transform: translateY(-2px);
+}
+.tile:active {
+transform: translateY(1px);
+border-bottom-width: 2px;
+}
+.tile[disabled],
+.tile.spent {
+opacity: 0.22;
+cursor: default;
+transform: none;
+}
+/* ── controls and hints ───────────────────────────────────────────────────── */
+.controls {
+display: flex;
+gap: 10px;
+align-items: center;
+flex-wrap: wrap;
+}
+.btn {
+padding: 11px 18px;
+border-radius: 12px;
+border: 1px solid var(--line-strong);
+background: var(--panel);
+font-weight: 700;
+box-shadow: var(--shadow);
+}
+.btn:hover {
+border-color: var(--accent);
+color: var(--accent);
+}
+.btn.primary {
+background: var(--accent);
+border-color: var(--accent);
+color: #fff;
+}
+.btn.primary:hover {
+color: #fff;
+filter: brightness(1.07);
+}
+.btn.ghost {
+border-color: transparent;
+box-shadow: none;
+color: var(--muted);
+}
+.btn:disabled {
+opacity: 0.45;
+cursor: default;
+}
+.toast {
+min-height: 26px;
+font-size: 14px;
+font-weight: 700;
+color: var(--good);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.toast.bad {
+color: var(--bad);
+}
+.toast .glyph {
+display: inline-grid;
+place-items: center;
+width: 22px;
+height: 22px;
+border-radius: 999px;
+border: 2px solid currentColor;
+font-size: 12px;
+}
+/* ── menus and overlays ───────────────────────────────────────────────────── */
+.menu {
+display: grid;
+gap: 14px;
+align-content: start;
+overflow: auto;
+}
+.menu h2 {
+margin: 0;
+font-size: clamp(24px, 3.4vw, 34px);
+letter-spacing: -0.02em;
+}
+.menu p {
+margin: 0;
+color: var(--muted);
+max-width: 66ch;
+}
+.modes {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 12px;
+}
+.mode {
+text-align: left;
+padding: 16px;
+border-radius: var(--radius);
+border: 1px solid var(--line);
+background: var(--panel);
+box-shadow: var(--shadow);
+display: grid;
+gap: 6px;
+transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.mode:hover {
+transform: translateY(-3px);
+border-color: var(--accent);
+}
+.mode strong {
+font-size: 18px;
+letter-spacing: -0.01em;
+}
+.mode span {
+font-size: 13px;
+color: var(--muted);
+}
+.mode .best {
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--accent);
+}
+.legend {
+display: flex;
+gap: 16px;
+flex-wrap: wrap;
+font-size: 13px;
+color: var(--muted);
+align-items: center;
+}
+.legend b {
+color: var(--ink);
+}
+kbd {
+display: inline-block;
+padding: 1px 7px;
+border-radius: 6px;
+border: 1px solid var(--line-strong);
+border-bottom-width: 2px;
+background: #fff;
+font: 700 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+color: var(--ink);
+}
+.badges {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+.badge {
+display: inline-flex;
+align-items: center;
+gap: 7px;
+padding: 6px 11px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: #fbf9f1;
+font-size: 12.5px;
+font-weight: 700;
+color: var(--muted);
+}
+.badge.on {
+border-color: var(--good);
+background: var(--good-soft);
+color: var(--good);
+}
+.result {
+display: grid;
+gap: 16px;
+}
+.result .score {
+font-size: clamp(46px, 8vw, 78px);
+font-weight: 800;
+letter-spacing: -0.04em;
+line-height: 1;
+}
+.result .score small {
+font-size: 15px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(--muted);
+font-weight: 700;
+display: block;
+margin-bottom: 6px;
+}
+.grid2 {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+gap: 10px;
+}
+.stat {
+border: 1px solid var(--line);
+border-radius: 12px;
+padding: 11px 13px;
+background: #fbf9f1;
+}
+.stat .k {
+font-size: 11px;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(--muted);
+font-weight: 700;
+}
+.stat .v {
+font-size: 21px;
+font-weight: 800;
+font-variant-numeric: tabular-nums;
+}
+.levels {
+display: flex;
+gap: 5px;
+flex-wrap: wrap;
+}
+.lvl {
+width: 22px;
+height: 22px;
+border-radius: 6px;
+border: 1px solid var(--line);
+background: #fbf9f1;
+font-size: 10px;
+font-weight: 700;
+color: var(--muted);
+display: grid;
+place-items: center;
+}
+.lvl.done {
+background: var(--good-soft);
+border-color: var(--good);
+color: var(--good);
+}
+.lvl.boss {
+border-style: double;
+border-width: 3px;
+}
+.lvl.now {
+background: var(--accent);
+border-color: var(--accent);
+color: #fff;
+}
+/* ── footer ───────────────────────────────────────────────────────────────── */
+.foot {
+display: flex;
+align-items: center;
+gap: 12px;
+font-size: 12.5px;
+color: var(--muted);
+min-height: 26px;
+}
+.foot .spacer {
+margin-left: auto;
+}
+/* ── effects ──────────────────────────────────────────────────────────────── */
+@keyframes pop {
+0% {
+transform: scale(0.86);
+}
+100% {
+transform: scale(1);
+}
+}
+@keyframes shake {
+0%,
+100% {
+transform: translateX(0);
+}
+25% {
+transform: translateX(-6px);
+}
+50% {
+transform: translateX(5px);
+}
+75% {
+transform: translateX(-3px);
+}
+}
+@keyframes rise {
+0% {
+opacity: 0;
+transform: translateY(6px);
+}
+30% {
+opacity: 1;
+}
+100% {
+opacity: 0;
+transform: translateY(-26px);
+}
+}
+.float {
+position: absolute;
+pointer-events: none;
+font-weight: 900;
+font-size: 26px;
+color: var(--good);
+animation: rise 0.85s ease forwards;
+text-shadow: 0 2px 0 #fff;
+}
+.stage-enter {
+animation: enter 0.22s ease;
+}
+@keyframes enter {
+from {
+opacity: 0;
+transform: translateY(8px);
+}
+to {
+opacity: 1;
+transform: none;
+}
+}
+/* ── narrow screens ───────────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+.shell {
+padding: 12px 14px 10px;
+}
+.modes {
+grid-template-columns: 1fr;
+}
+.slot,
+.tile {
+width: 52px;
+height: 58px;
+font-size: 25px;
+}
+.brand .tag {
+display: none;
+}
+.combo .track {
+flex-basis: 110px;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+* {
+animation: none !important;
+transition: none !important;
+}
+}
+/* ── worked example on the menu ───────────────────────────────────────────── */
+.hero {
+display: grid;
+grid-template-columns: auto minmax(0, 1fr) auto;
+align-items: center;
+gap: 18px;
+padding: 14px 18px;
+border: 1px solid var(--line);
+border-left: 4px solid var(--accent);
+border-radius: var(--radius-sm);
+background: linear-gradient(180deg, #fbfaff, #f6f4ff);
+}
+.hero-word {
+display: flex;
+align-items: baseline;
+gap: 3px;
+font-weight: 800;
+letter-spacing: -0.02em;
+line-height: 1;
+}
+.hw-known {
+font-size: 40px;
+}
+.hw-gap {
+font-size: 40px;
+color: var(--accent);
+border-bottom: 4px solid var(--accent);
+padding: 0 5px 1px;
+}
+.hw-fill {
+color: var(--ink);
+}
+.hero-clue {
+font-size: 15px;
+color: var(--ink);
+}
+.hero-tag {
+font-size: 12.5px;
+color: var(--muted);
+margin-top: 3px;
+}
+.hero-tiles {
+display: flex;
+gap: 6px;
+}
+.hw-tile {
+display: grid;
+place-items: center;
+width: 34px;
+height: 40px;
+border: 1px solid var(--line-strong);
+border-bottom-width: 3px;
+border-radius: 9px;
+background: var(--panel);
+font-weight: 800;
+font-size: 18px;
+}
+@media (max-width: 860px) {
+.hero {
+grid-template-columns: 1fr;
+gap: 10px;
+}
+}
+</style>
+</head>
+<body>
+<div id="app" class="shell" role="application" aria-label="FuseWord 2 compound word game"></div>
+<script>
+"use strict";
+/* ── rng.js ─────────────────────────────────────────────── */
+function mulberry32(seed) {
+let a = seed >>> 0;
+return function next() {
+a = (a + 0x6d2b79f5) >>> 0;
+let t = a;
+t = Math.imul(t ^ (t >>> 15), t | 1);
+t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+}
+function pick(rng, items) {
+return items[Math.floor(rng() * items.length)];
+}
+function shuffle(rng, items) {
+const copy = items.slice();
+for (let i = copy.length - 1; i > 0; i -= 1) {
+const j = Math.floor(rng() * (i + 1));
+const tmp = copy[i];
+copy[i] = copy[j];
+copy[j] = tmp;
+}
+return copy;
+}
+function pickMany(rng, items, count) {
+return shuffle(rng, items).slice(0, count);
+}
+function dateSeed(date = new Date()) {
+const y = date.getFullYear();
+const m = String(date.getMonth() + 1).padStart(2, "0");
+const d = String(date.getDate()).padStart(2, "0");
+return Number(`${y}${m}${d}`);
+}
+function dateKey(date = new Date()) {
+return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+    date.getDate(),
+  ).padStart(2, "0")}`;
+}
+function daysBetween(a, b) {
+const [ay, am, ad] = a.split("-").map(Number);
+const [by, bm, bd] = b.split("-").map(Number);
+const ms = Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad);
+return Math.round(ms / 86400000);
+}
+/* ── bank.js ─────────────────────────────────────────────── */
+const WORDS = [
+["rain","bow","the arc of colour that appears when the sun comes out after rain"],
+["sun","flower","a tall yellow bloom that turns to follow the sun"],
+["thunder","storm","loud rumbling overhead with flashes of lightning and heavy rain"],
+["snow","flake","one small crystal of frozen water that falls from the sky"],
+["snow","man","a figure of three stacked balls built in a winter garden"],
+["snow","storm","heavy snow driven by a strong wind"],
+["hail","stone","a lump of ice that falls out of a summer storm"],
+["wind","mill","a tower with sails that turns moving air into power"],
+["water","fall","a river dropping off a cliff in a white curtain"],
+["moon","light","what the moon throws down on you at night"],
+["star","light","the faint glow that reaches us from distant suns"],
+["sun","light","the warm brightness of the day outdoors"],
+["day","light","the natural brightness of the day, not a lamp's"],
+["night","fall","the time in the evening when darkness comes"],
+["rain","drop","one single bead of water falling from a cloud"],
+["rain","coat","the long waterproof you wear when it pours"],
+["sun","burn","the red sore skin you get from too much sun"],
+["sun","rise","the moment in the morning when the sun comes up"],
+["sun","set","the moment in the evening when the sun goes down"],
+["moon","rise","the moment in the evening when the moon comes up"],
+["ice","berg","a huge block of ice floating in the sea"],
+["ice","cap","the thick ice that covers a whole region all year"],
+["frost","bite","damage to your skin caused by extreme cold"],
+["land","slide","a hillside of wet earth sliding down"],
+["earth","quake","the shaking of the ground when plates move"],
+["after","shock","a smaller shake that follows a big one"],
+["wave","length","the distance from one crest to the next"],
+["tide","pool","a small basin of seawater left when the tide goes out"],
+["sand","bank","a ridge of sand in a river or in the sea"],
+["sand","storm","a wall of grit driven across the desert by wind"],
+["dust","storm","a wall of dust driven across dry land by wind"],
+["over","cast","a sky covered with grey cloud from edge to edge"],
+["sea","shell","the hard empty home of a small sea animal, found on the beach"],
+["sea","weed","the green growth that sways under the sea"],
+["sea","side","the land along the edge of the sea, where people go on holiday"],
+["sea","shore","the strip of land where the sea meets the land"],
+["sea","port","a town with a harbour where ships load and unload"],
+["sea","food","mussels, prawns and fish sold at a counter"],
+["rock","fall","stones coming down a mountain slope"],
+["rock","pool","a basin of seawater among seaside stones"],
+["cave","man","a person who lived in caves long ago"],
+["mud","slide","a flow of wet mud down a slope after heavy rain"],
+["flood","gate","the barrier that holds back a river in spate"],
+["flood","light","a very powerful lamp aimed at a stadium at night"],
+["river","bank","the ground along the side of a river"],
+["river","bed","the ground at the bottom of a river"],
+["lake","side","the land along the edge of a lake"],
+["swamp","land","soft wet ground with trees growing in it"],
+["wood","land","ground covered with trees, smaller than a forest"],
+["wood","pecker","a bird that drums its beak on tree trunks"],
+["field","work","the practical jobs done outdoors, not at a desk"],
+["hill","top","the highest part of a hill"],
+["hill","side","the sloping flank of a hill"],
+["mountain","top","the very highest point of a mountain"],
+["green","house","a glass building where plants are grown all year"],
+["green","land","the vast northern expanse of ice and rock"],
+["pond","weed","the floating growth on still water"],
+["spring","time","the season when new leaves come out"],
+["winter","time","the coldest season of the year"],
+["rain","fall","the total amount of water that lands in a place"],
+["snow","ball","a round lump of packed snow thrown in a fight"],
+["snow","drift","a deep bank heaped up by the wind"],
+["dust","bin","the container your rubbish goes into"],
+["fire","side","the warm spot right in front of a hearth"],
+["day","break","the first grey of the morning"],
+["night","time","the dark hours when most people sleep"],
+["north","east","the compass point between the cold north and the rising sun"],
+["south","east","the compass point between the south and the dawn horizon"],
+["north","west","the compass point between the cold north and the setting sun"],
+["south","west","the compass point between the south and the sunset"],
+["mid","night","twelve o'clock in the dark, when the date changes"],
+["mid","day","twelve o'clock, when the sun is highest"],
+["mid","summer","the middle of the warmest season"],
+["mid","winter","the middle of the coldest season"],
+["out","door","in the open air, not inside a building"],
+["in","door","inside a building, not out in the open"],
+["up","wind","against the direction the air is moving"],
+["down","wind","with the direction the air is moving"],
+["bee","hive","the box where a colony of bees lives"],
+["honey","comb","the wax grid of six-sided cells that holds honey"],
+["honey","dew","the sweet sticky liquid that aphids leave on leaves"],
+["honey","moon","the holiday a couple takes just after the wedding"],
+["butter","fly","an insect with large coloured wings that floats between flowers"],
+["dragon","fly","a long thin insect that hunts on the wing over ponds"],
+["lady","bird","a small round red beetle with black spots"],
+["lady","bug","the American name for the round red spotted beetle"],
+["grass","hopper","a green jumping insect that chirps in summer grass"],
+["earth","worm","a long soft creature that burrows through soil"],
+["book","worm","a person whose nose is always in a book"],
+["glow","worm","a small grub that glows in the dark"],
+["silk","worm","the caterpillar that spins the thread we weave"],
+["meal","worm","a fat grub sold to feed birds and reptiles"],
+["cock","roach","a flat brown insect that runs across a kitchen floor"],
+["bed","bug","a small biting insect that hides in mattresses"],
+["bull","frog","a large croaking amphibian with a deep voice"],
+["bull","dozer","a heavy machine that pushes earth with a steel blade"],
+["bull","dog","a thick-set breed with a wide jaw and a stubborn grip"],
+["sheep","dog","a herding breed trained to gather the flock"],
+["sheep","skin","leather made from the hide of a sheep"],
+["cow","boy","a person who looks after cattle on horseback"],
+["cow","bell","the noisy chime hung round a cow's neck"],
+["horse","shoe","the curved iron nailed to a horse's foot"],
+["horse","back","riding on a horse rather than in a cart"],
+["horse","fly","a large biting insect that torments horses in summer"],
+["goat","herd","a person who watches over a flock of goats"],
+["pig","pen","the walled yard where pigs are kept"],
+["pig","tail","a braid of hair that hangs down the back"],
+["duck","ling","a baby duck, all yellow fluff"],
+["duck","weed","the tiny green plant that floats on ponds"],
+["cat","fish","a whiskered bottom-feeder of muddy rivers"],
+["cat","walk","the narrow raised path a model struts down"],
+["dog","wood","the shrub with red stems and white spring flowers"],
+["fox","glove","the tall purple flower with bell-shaped blooms"],
+["gold","fish","the orange pet that swims round a glass bowl"],
+["jelly","fish","the soft clear sea animal that stings"],
+["sword","fish","the big game catch with a long flat snout"],
+["shell","fish","prawns, crabs and mussels, sold to be eaten"],
+["cray","fish","a small freshwater lobster"],
+["sun","fish","the round flat creature that basks at the surface"],
+["ant","hill","the mound of earth over an ants' nest"],
+["spider","web","the silk net a spider spins to catch flies"],
+["moth","ball","the small white sphere that keeps moths out of wool"],
+["house","fly","the common buzzing pest at a kitchen window"],
+["snail","mail","letters sent by post, slow by comparison"],
+["pea","cock","the male bird that spreads a fan of coloured feathers"],
+["pea","hen","the brown female of the peacock"],
+["pea","nut","the small roasted kernel sold salted in a bag"],
+["pea","pod","the green case holding a row of peas"],
+["goose","berry","a sour green fruit used in pies and crumbles"],
+["black","berry","a small dark fruit that grows on a thorny bush"],
+["blue","berry","a small round dark blue fruit that goes in pancakes"],
+["rasp","berry","a soft red fruit with a bumpy surface"],
+["straw","berry","a red fruit with its seeds on the outside"],
+["cran","berry","the sour red sauce served with turkey"],
+["elder","berry","the small dark fruit of a hedgerow shrub"],
+["huckle","berry","the wild dark fruit that gave a cartoon boy his name"],
+["grape","fruit","a large yellow citrus with a bitter peel"],
+["grape","vine","the climbing plant that carries bunches of grapes"],
+["pine","apple","a spiky tropical fruit with a crown of leaves"],
+["pine","cone","the woody seed holder that drops from a pine tree"],
+["pine","wood","the pale soft timber of a pine tree"],
+["oak","wood","the hard timber of the oak tree"],
+["chest","nut","the shiny brown thing that falls from a spiny case"],
+["hazel","nut","the small brown kernel of a hedgerow tree"],
+["coco","nut","the hairy fruit with milk inside"],
+["dough","nut","the ring of fried sweet dough"],
+["corn","cob","the woody core an ear of maize grows on"],
+["corn","meal","coarse flour ground from maize"],
+["corn","flour","the fine white starch used to thicken sauce"],
+["oat","meal","porridge made from crushed oats"],
+["hot","dog","the sausage in a long bun"],
+["pan","cake","the flat fried batter, flipped and served with syrup"],
+["cup","cake","the small baked treat in a paper case"],
+["fruit","cake","the heavy spiced bake full of raisins and peel"],
+["cheese","cake","the baked dessert of soft cheese on a biscuit base"],
+["short","bread","the crumbly biscuit of butter and sugar"],
+["ginger","bread","the spiced biscuit shaped like a little man"],
+["corn","bread","the yellow loaf baked from maize meal"],
+["bread","crumb","the tiny piece of bread left on a plate"],
+["butter","milk","the sour drink left after churning butter"],
+["butter","cup","the small yellow wild flower of a meadow"],
+["butter","scotch","the sweet toffee made with butter and brown sugar"],
+["cake","walk","something so easy that it is no contest at all"],
+["flower","bed","the strip of soil where you plant flowers"],
+["flower","pot","the clay container a plant sits in"],
+["grass","land","a wide open field of grass"],
+["hay","stack","a tall pile of dried grass in a field"],
+["corn","field","the plot where maize grows in rows"],
+["farm","house","the main dwelling on a working smallholding"],
+["farm","land","the acres a farmer works"],
+["farm","yard","the open space between the farm buildings"],
+["barn","yard","the muddy open space between outbuildings"],
+["tree","house","a wooden hut built up in the branches"],
+["tree","top","the highest branches of a tree"],
+["tree","line","the edge of a forest seen against the sky"],
+["leaf","let","a printed sheet of paper given out free"],
+["seed","ling","a very young plant grown from a seed"],
+["reed","bed","a patch of tall reeds at the edge of a lake"],
+["bees","wax","the yellow substance bees make, used for candles"],
+["bird","bath","a shallow bowl of water in a garden for birds"],
+["bird","house","a small wooden box for birds to nest in"],
+["bird","song","the notes a bird sings at dawn"],
+["bird","seed","the grain sold to feed garden birds"],
+["fire","wood","logs cut and dried to burn"],
+["fire","place","the alcove in a room where a fire burns"],
+["fire","storm","a huge fire that spreads and drives its own wind"],
+["fire","work","a rocket of colour fired into the sky at a celebration"],
+["smoke","stack","a tall narrow chimney on a factory"],
+["door","way","the opening you walk through to get in"],
+["door","bell","the chime you press to announce yourself"],
+["door","step","the stone slab in front of the entrance"],
+["door","knob","the round handle you turn to open a door"],
+["door","mat","the rough square you wipe your feet on before going in"],
+["door","man","the person at a hotel entrance who carries the bags"],
+["door","plate","the small sign with a room number or a name"],
+["gate","way","the opening beside a gate that cars drive through"],
+["key","hole","the small opening you look through to see who is outside"],
+["key","board","the set of buttons you type on"],
+["key","note","one of the black or white levers on a piano"],
+["key","ring","the metal circle that keeps your house keys together"],
+["key","pad","the small set of buttons on a phone or a safe"],
+["wall","paper","the patterned covering glued over a wall"],
+["wall","clock","the timepiece hung high on a room"],
+["wall","board","the flat panel where notices are pinned"],
+["floor","board","the plank you walk on"],
+["floor","plan","the drawing of a room seen from above"],
+["room","mate","the person you share a bedroom with"],
+["room","service","the hotel staff who tidy your room each day"],
+["house","hold","all the people who live in one home"],
+["house","work","the cleaning, cooking and repairs done at home"],
+["house","wife","the woman who runs a household and raises children"],
+["home","work","the exercises a teacher sets to be done after class"],
+["home","land","the country you belong to by birth"],
+["home","made","produced in your own kitchen, not a factory"],
+["fire","wall","the software barrier that blocks bad traffic"],
+["cup","board","the closed storage unit with shelves, used for dishes"],
+["book","case","the shelf unit that holds books"],
+["book","shelf","one flat plank in a unit, for holding books"],
+["book","shop","the store that sells volumes to read"],
+["book","mark","the strip of card that saves your place in a page"],
+["tea","pot","the vessel you pour tea from"],
+["tea","cup","the small vessel with a handle for hot drinks"],
+["tea","spoon","the small utensil for stirring a hot drink"],
+["tea","time","the hour in the afternoon when people take tea"],
+["coffee","cup","the wide mug you drink a hot dark brew from"],
+["coffee","pot","the tall jug that brews a dark hot drink"],
+["table","top","the flat surface you work on"],
+["table","cloth","the linen covering laid over a table for a meal"],
+["table","spoon","the big utensil for serving food"],
+["table","ware","the plates, bowls and cutlery used at a meal"],
+["bed","room","the private space where you sleep"],
+["bed","time","the hour you go off to sleep"],
+["bed","side","the little table where your lamp and clock sit"],
+["bed","spread","the cover that goes over the whole bed"],
+["pillow","case","the cloth cover for a pillow"],
+["bath","room","the tiled space with a bath or a shower"],
+["bath","tub","the deep basin you sit in to wash"],
+["bath","robe","the soft towelling gown worn after washing"],
+["mail","box","the container on the wall where letters are delivered"],
+["mail","man","the person who delivers letters to your door"],
+["post","box","the red metal container on the street for letters"],
+["post","card","the picture message you send from a holiday"],
+["post","man","the person who brings the letters round"],
+["post","code","the letters and numbers at the end of your address"],
+["note","book","the small bound pad of blank pages"],
+["note","pad","the small block of paper you write lists on"],
+["news","paper","the printed pages of daily reports"],
+["pen","knife","the small folding blade carried in a pocket"],
+["pen","pal","a friend you write letters to"],
+["hand","bag","the pouch with a strap, carried at your side"],
+["hand","book","the small reference volume you keep in a pocket"],
+["hand","shake","the greeting of clasped hands"],
+["hand","craft","the making of things by hand"],
+["hand","some","good-looking, attractive"],
+["light","house","the tower with a lamp that warns ships off rocks"],
+["light","bulb","the glass pear-shaped thing that gives light"],
+["light","year","the distance radiation covers in twelve months"],
+["lamp","post","the tall pole on the pavement that lights the road"],
+["lamp","shade","the cover that softens a lamp"],
+["candle","stick","the holder for a candle"],
+["candle","light","the dim glow of a table at dinner"],
+["foot","ball","the game played by two teams of eleven on a pitch"],
+["foot","print","the mark a foot leaves in soft ground"],
+["foot","path","the narrow track worn by feet"],
+["foot","note","the small remark printed at the bottom of a page"],
+["foot","step","the sound of a foot landing"],
+["foot","wear","the damage done to shoes by walking"],
+["head","line","the title at the top of a news story"],
+["head","phone","the pair of cups worn over the ears for music"],
+["head","light","the lamp on the front of a car"],
+["head","rest","the support for your head in a car seat"],
+["head","ache","the pain in your head"],
+["head","band","the strip of cloth worn across your forehead"],
+["head","master","the teacher in charge of a school"],
+["head","quarters","the main office of an organisation"],
+["tooth","brush","the small bristled tool for cleaning teeth"],
+["tooth","paste","the minty stuff squeezed onto a brush"],
+["tooth","ache","the pain in a tooth"],
+["hair","brush","the bristled tool for tidying your hair"],
+["hair","cut","the trimming of your hair"],
+["hair","dresser","the person who cuts and styles hair"],
+["finger","print","the mark left by the ridges on a fingertip"],
+["finger","nail","the hard plate at the end of a finger"],
+["finger","tip","the very end of a finger"],
+["eye","brow","the line of hair above the eye"],
+["eye","lash","one of the hairs on the eyelid"],
+["eye","lid","the fold of skin that closes over the eye"],
+["eye","glass","the lens you look through to read small print"],
+["eye","sight","the ability to see"],
+["ear","drum","the membrane inside the ear"],
+["ear","ring","the jewel worn on the ear"],
+["ear","ache","the pain inside the ear"],
+["nose","bleed","the loss of blood from the nose"],
+["nose","dive","the plunge with the head first"],
+["heart","beat","one single pulse of the heart"],
+["heart","burn","the acid pain behind the breastbone"],
+["heart","ache","the dull grief of a broken romance"],
+["heart","felt","sincere and deeply meant"],
+["heart","break","the sharp grief when romance ends"],
+["blood","stream","the flow of fluid all round the body"],
+["life","time","the whole period you are alive"],
+["life","guard","the person who watches swimmers at a pool"],
+["life","boat","the small vessel kept for rescues"],
+["life","style","the way a person lives day to day"],
+["life","span","how long a creature usually lives"],
+["life","long","lasting for the whole of a life"],
+["grand","mother","the older woman two generations above you"],
+["grand","father","the older man two generations above you"],
+["grand","child","the offspring of your own offspring"],
+["grand","son","a boy born to your child"],
+["grand","daughter","a girl born to your child"],
+["grand","parent","a mother or father of your own mother or father"],
+["step","mother","your father's second wife, not your birth parent"],
+["step","father","your mother's second husband"],
+["step","brother","the boy who joins the family with a parent's new marriage"],
+["step","sister","the girl who joins the family with a parent's new marriage"],
+["god","mother","the woman at your baptism who promises to guide you"],
+["god","father","the man at your baptism who promises to guide you"],
+["child","hood","the years of being young"],
+["child","care","the looking after of small infants"],
+["child","birth","the act of a baby being born"],
+["brother","hood","the bond shared by male siblings"],
+["sister","hood","the bond shared by female siblings"],
+["love","letter","the written message of romance"],
+["love","song","the tune written about romance"],
+["love","bird","the small brightly coloured parrot that pairs for life"],
+["friend","ship","the bond between two people who like each other"],
+["school","boy","a male pupil at primary age"],
+["school","girl","a female pupil at primary age"],
+["school","child","a young pupil, still primary age"],
+["school","work","the tasks a pupil brings home to finish"],
+["school","yard","the open space where pupils play at break"],
+["school","book","the volume used for lesson study"],
+["class","room","the space where lessons happen"],
+["class","mate","the pupil who sits in your class"],
+["class","work","the exercises done during a lesson"],
+["text","book","the set volume a course is taught from"],
+["work","shop","the room where tools and machines are used"],
+["work","book","the printed exercise volume a pupil writes in"],
+["work","force","all the people employed by a company"],
+["work","load","the amount of tasks one person must do"],
+["work","man","a person hired to do hands-on jobs"],
+["work","mate","the person you work beside"],
+["work","place","the building where you are employed"],
+["data","base","the organised store of records a program reads"],
+["data","set","one collection of records for analysis"],
+["soft","ware","the programs a computer runs"],
+["hard","ware","the physical parts of a computer"],
+["hard","wood","the timber of slow-growing broadleaf trees"],
+["hard","drive","the disk that stores files inside a machine"],
+["hard","copy","the printed sheet of a document"],
+["soft","wood","the timber of fast-growing cone-bearing trees"],
+["soft","ball","a bat game with a big slow pitch"],
+["net","work","the linked system of computers"],
+["web","site","a set of pages under one address"],
+["web","cam","the small lens that streams live to a computer"],
+["web","page","one screen of content at an address"],
+["web","master","the person who runs a site"],
+["key","stroke","one press of a key"],
+["space","bar","the long key that makes a gap"],
+["space","craft","the vehicle that flies beyond the sky"],
+["space","ship","the vessel that carries people beyond the sky"],
+["space","port","the site where rockets are launched"],
+["screen","shot","the saved picture of a display"],
+["pass","word","the secret string that lets you in"],
+["pass","port","the small book that lets you travel abroad"],
+["pass","age","a way through, or a journey by ship"],
+["pay","check","the slip showing what you earned"],
+["pay","day","the date your wages land"],
+["pay","roll","the list of everyone employed"],
+["bank","card","the plastic you pay with"],
+["bank","note","the printed paper money"],
+["bank","rupt","unable to pay what you owe"],
+["book","keeper","the person who records the accounts"],
+["cash","back","money returned when you overpay"],
+["price","tag","the label showing what it costs"],
+["price","less","worth more than money can buy"],
+["sales","man","a person employed to persuade customers to buy"],
+["trade","mark","the registered name of a product"],
+["trade","union","the group that bargains for workers"],
+["stock","market","the place where shares are traded"],
+["share","holder","the person who owns part of a company"],
+["market","place","the square where goods are sold"],
+["free","lance","a person who works for many clients"],
+["free","dom","the right to do as you choose"],
+["free","style","the race where each swimmer picks their stroke"],
+["free","way","the big road that costs nothing to drive on"],
+["high","way","the main road between towns"],
+["high","light","the best moment of an event"],
+["high","land","the hilly country above the plains"],
+["time","table","the printed list of train times"],
+["time","line","the chart of events in order"],
+["time","zone","a band of the world sharing one clock"],
+["time","keeper","the person who records how long things take"],
+["air","craft","the machine that flies"],
+["air","port","the place where flights take off and land"],
+["air","line","the company that runs flights"],
+["air","plane","the winged machine that flies"],
+["air","tight","sealed so nothing gets in"],
+["air","mail","letters flown to another country"],
+["air","wave","the radio signal sent through the sky"],
+["after","noon","the hours between midday and evening"],
+["after","math","the period following a disaster"],
+["quick","sand","the soft ground that swallows your feet"],
+["quick","silver","the old name for mercury"],
+["year","book","the printed record of one school year"],
+["year","end","the last days of December"],
+["up","stairs","the floor above you"],
+["down","stairs","the floor below you"],
+["up","hill","hard work all the way"],
+["down","hill","the easier way, going lower"],
+["out","side","the open air beyond the door"],
+["in","side","the part within"],
+["out","look","the view you expect for the future"],
+["out","come","the final result of a process"],
+["out","break","the sudden start of a disease"],
+["out","fit","a complete set of clothes"],
+["out","law","a person outside the protection of the courts"],
+["in","come","the money you receive"],
+["in","sight","the understanding you gain"],
+["over","time","the extra hours worked after the shift"],
+["over","sleep","to slumber past the alarm"],
+["under","ground","beneath the surface of the earth"],
+["under","water","below the surface of the sea"],
+["under","line","to drag a rule beneath a word"],
+["side","walk","the path beside the road for people"],
+["side","ways","moving to one side"],
+["side","step","a small turn aside to avoid something"],
+["side","board","the low storage unit in a dining room"],
+["back","yard","the fenced patch behind the house"],
+["back","bone","the stack of vertebrae down your spine"],
+["back","ground","what lies behind the subject"],
+["back","pack","the bag carried on your shoulders"],
+["back","stage","the area behind the visible platform"],
+["back","fire","a plan that rebounds on the planner"],
+["back","log","the pile of unfinished tasks"],
+["book","let","a thin folded sheet of printed pages"],
+["book","end","the support that holds books upright"],
+["cook","book","the volume of recipes"],
+["cook","ware","the pots and pans used for cooking"],
+["sauce","pan","the deep cooking pot with a long handle"],
+["milk","man","the person who delivers bottles to the door"],
+["milk","shake","the cold drink of milk and ice cream"],
+["milk","weed","the plant with milky sap that monarchs eat"],
+["ice","cream","the frozen sweet dessert"],
+["ice","cube","the small block for a cold drink"],
+["ice","hockey","the game played on skates with a puck"],
+["egg","shell","the hard outside of an egg"],
+["egg","plant","the large purple vegetable you roast whole"],
+["hand","made","produced by hand, not by machine"],
+["hand","ball","the indoor game where a small sphere is thrown into a goal"],
+["sun","day","the seventh date of the week, kept for rest"],
+["sun","tan","the brown skin from lying in the sun"],
+["sun","glasses","the dark lenses that cut the glare outdoors"],
+["moon","shine","the pale light of the moon, or illegal spirit"],
+["moon","stone","the pale pearly gem set in silver rings"],
+["fire","man","the person who puts out fires"],
+["flag","pole","the tall mast a banner is hoisted on"],
+["flag","ship","the most important product of a range"],
+["wind","shield","the glass at the front of a car"],
+["wind","pipe","the tube that carries air into the lungs"],
+["wind","sock","the cone that shows which way the wind blows"],
+["snow","plow","the truck that clears the road"],
+["baby","sitter","the person paid to watch a child"],
+["baby","food","the mashed meals sold in jars for infants"],
+["baby","sit","to look after a small child for money"],
+["day","dream","the wishful thinking while awake"],
+["day","time","the hours of light"],
+["day","book","the diary of daily sales"],
+["night","mare","the frightening dream"],
+["night","gown","the long dress worn in bed"],
+["night","club","the venue open until dawn"],
+["night","watch","the shift worked after dark"],
+["ground","work","the hard preparation done before a project"],
+["play","ground","the open yard where children play"],
+["play","mate","a child's friend they play with"],
+["play","book","the printed script of a stage show"],
+["play","list","the chosen queue of songs"],
+["play","time","the break when children go out to play"],
+["game","board","the flat surface where counters are moved"],
+["game","play","how a game feels in the hands"],
+["board","game","the tabletop contest played with counters and dice"],
+["board","room","where a company's directors hold their meetings"],
+["score","board","the big display showing the numbers"],
+["score","card","the folded paper where the umpire writes"],
+["basket","ball","the game with a hoop and an orange sphere"],
+["base","ball","the game with a bat and four bases"],
+["volley","ball","the net game where the sphere never lands"],
+["water","polo","the game played in a swimming pool"],
+["water","proof","a coat that keeps the rain out"],
+["water","melon","the big green fruit with red flesh"],
+["water","way","the canal or river route for boats"],
+["water","mill","the riverside wheel that grinds grain"],
+["water","shed","the ridge that divides two river systems"],
+["water","tight","sealed so no water gets in"],
+["zip","line","the cable you slide down on a harness"],
+["zip","code","the postal number for an area"],
+["work", "station", "the desk a designer draws at all day"],
+["ice", "breaker", "a ship built to push through frozen seas"],
+["jaw", "breaker", "hard candy that outlasts the chewing"],
+["dream", "catcher", "a woven hoop hung above a bed"],
+["nut", "cracker", "the tool that splits shells at Christmas"],
+["fire", "cracker", "a paper tube that bangs at new year"],
+["safe", "cracker", "a thief who studies the dial, not the door"],
+["bird", "watcher", "someone with binoculars and a life list"],
+["fire", "fighter", "the one who runs toward a burning house"],
+["body", "builder", "someone who lifts to add muscle on purpose"],
+["home", "builder", "the trade that puts up new houses for sale"],
+["trouble", "shooter", "the person you call when the system dies"],
+["hand", "writing", "what a page shows when a pen made it"],
+["wood", "working", "the craft of joints, planes and shavings"],
+["story", "telling", "the art of holding a room with a spoken tale"],
+["house", "keeping", "the daily chores that make a home livable"],
+["book", "keeping", "the ledger work every business needs"],
+["baby", "sitting", "watching someone's child for an evening"],
+["body", "building", "the sport of lifting purely for size"],
+["ship", "building", "the trade of launching hulls into water"],
+["fire", "fighting", "the job that answers a burning alarm"],
+["ground", "breaking", "the first dig that starts a new building"],
+["trouble", "shooting", "the work of finding why a machine fails"],
+["bird", "watching", "a hobby of binoculars and quiet patience"],
+["long", "standing", "a rule that has held for many years"],
+["up", "standing", "honest in a way people respect"],
+["finger", "printing", "the ink record of a hand's ridges"],
+["skate", "boarding", "the sport of a deck and four wheels"],
+["snow", "boarding", "the sport of a board on a powder slope"],
+];
+/* ── config.js ─────────────────────────────────────────────── */
+const MODES = {
+blitz: {
+id: "blitz",
+label: "Blitz",
+blurb: "60 seconds, +1.5s a word, 3 lives. Combo climbs to x6.",
+seconds: 60,
+lives: 3,
+secondsPerSolve: 1.5,
+levelsPerRun: Infinity,
+basePoints: 40,
+pointsPerTile: 20,
+},
+campaign: {
+id: "campaign",
+label: "Campaign",
+blurb: "100 levels, 3 letters up to 8. Every tenth is a boss.",
+seconds: 0,
+lives: 0,
+secondsPerSolve: 0,
+wordsPerLevel: 3,
+basePoints: 60,
+pointsPerTile: 25,
+totalLevels: 100,
+bossEvery: 10,
+},
+daily: {
+id: "daily",
+label: "Daily",
+blurb: "One seed per date. Same puzzle for everyone. Streak counts.",
+seconds: 0,
+lives: 0,
+secondsPerSolve: 0,
+wordsPerRun: 10,
+basePoints: 50,
+pointsPerTile: 25,
+},
+};
+const DIFFICULTY_BY_LETTERS = { 3: 1, 4: 1, 5: 1, 6: 2, 7: 3, 8: 4 };
+const COMBO = {
+step: 0.5,
+max: 6,
+breakOnWrong: true,
+};
+const CAMPAIGN = {
+lettersForLevel(level) {
+const band = Math.floor((level - 1) / 16);
+return 3 + Math.min(5, band);
+},
+wordsForLevel(level) {
+return MODES.campaign.wordsPerLevel + (level % MODES.campaign.bossEvery === 0 ? 1 : 0);
+},
+isBoss(level) {
+return level % MODES.campaign.bossEvery === 0;
+},
+passRatio: 2 / 3,
+};
+const DAILY = {
+wordsPerRun: 10,
+historyDays: 7,
+};
+const PALETTE = {
+ink: "#12141a",
+paper: "#f4f1e8",
+panel: "#ffffff",
+line: "#d8d2c2",
+accent: "#4338ca",
+good: "#0f766e",
+bad: "#b3261e",
+warn: "#a15c00",
+muted: "#6b6455",
+};
+const SAVE_KEY = "fuseword2.save.v1";
+const ACHIEVEMENTS = [
+{ id: "first-solve", label: "First fuse", hint: "Solve one compound." },
+{ id: "combo-5", label: "Chain x5", hint: "Reach a 5 combo in Blitz." },
+{ id: "combo-10", label: "Chain x10", hint: "Reach a 10 combo in Blitz." },
+{ id: "blitz-1500", label: "Fast hands", hint: "Score 1,500 in one Blitz run." },
+{ id: "level-10", label: "Boss beaten", hint: "Clear level 10 of Campaign." },
+{ id: "level-50", label: "Half way", hint: "Clear level 50 of Campaign." },
+{ id: "daily-perfect", label: "Clean sweep", hint: "Solve all 10 words of a Daily with no hint." },
+{ id: "streak-3", label: "Three in a row", hint: "Play the Daily three days running." },
+];
+/* ── dom.js ─────────────────────────────────────────────── */
+function E(tag, attrs = {}, ...kids) {
+const node = document.createElement(tag);
+for (const [key, value] of Object.entries(attrs || {})) {
+if (value === undefined || value === null || value === false) continue;
+if (key === "class") node.className = value;
+else if (key === "text") node.textContent = value;
+else if (key === "html") node.innerHTML = value;
+else if (key === "style" && typeof value === "object") Object.assign(node.style, value);
+else if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2), value);
+else if (value === true) node.setAttribute(key, "");
+else node.setAttribute(key, String(value));
+}
+for (const kid of kids.flat(4)) {
+if (kid === null || kid === undefined || kid === false) continue;
+node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+}
+return node;
+}
+function clear(node) {
+while (node.firstChild) node.removeChild(node.firstChild);
+return node;
+}
+function text(node, value) {
+const next = String(value);
+if (node.textContent !== next) node.textContent = next;
+return node;
+}
+function classed(node, name, on) {
+node.classList.toggle(name, !!on);
+return node;
+}
+function fmt(n) {
+return Math.round(n).toLocaleString("en-US");
+}
+function clock(seconds) {
+const s = Math.max(0, Math.ceil(seconds));
+return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+function floatText(host, x, y, label, kind = "good") {
+const node = E("span", { class: "float", text: label, style: { left: `${x}px`, top: `${y}px` } });
+if (kind === "bad") node.style.color = "var(--bad)";
+host.append(node);
+setTimeout(() => node.remove(), 900);
+}
+function stageOrigin(host) {
+const rect = host.getBoundingClientRect();
+return { rect, host };
+}
+/* ── puzzle.js ─────────────────────────────────────────────── */
+const DECOY_ALPHABET = "eeeeeetttttaaaaaooooiiinnnssshhrrddllccuummppffggwwyybbvvkkxjqz";
+function decoyCount(answerLength) {
+if (answerLength <= 3) return 2;
+if (answerLength <= 5) return 3;
+if (answerLength <= 6) return 4;
+return 5;
+}
+const BY_LENGTH = (() => {
+const map = new Map();
+for (const [first, second, clue] of WORDS) {
+const row = { first, second, clue, answer: first + second, length: second.length };
+if (!map.has(row.length)) map.set(row.length, []);
+map.get(row.length).push(row);
+}
+return map;
+})();
+const LENGTHS = [...BY_LENGTH.keys()].sort((a, b) => a - b);
+function wordsWithLetters(letters) {
+return BY_LENGTH.get(letters) || [];
+}
+function makeRound(rng, opts = {}) {
+const letters = clampLetters(opts.letters);
+const used = opts.used || new Set();
+let pool = wordsWithLetters(letters).filter((w) => !used.has(w.answer));
+if (pool.length === 0) pool = wordsWithLetters(letters);
+const word = pick(rng, pool);
+used.add(word.answer);
+const decoys = [];
+const banned = new Set(word.second.split(""));
+let guard = 0;
+while (decoys.length < decoyCount(word.second.length) && guard < 200) {
+guard += 1;
+const ch = DECOY_ALPHABET[Math.floor(rng() * DECOY_ALPHABET.length)];
+if (banned.has(ch)) continue;
+banned.add(ch);
+decoys.push({ ch, decoy: true, key: `d${decoys.length}` });
+}
+const real = word.second.split("").map((ch, i) => ({ ch, decoy: false, key: `r${i}` }));
+const tiles = shuffle(rng, real.concat(decoys));
+return {
+first: word.first,
+second: word.second,
+clue: word.clue,
+answer: word.answer,
+length: word.second.length,
+tiles,
+hintAt: 0,
+};
+}
+function clampLetters(letters) {
+const wanted = Number(letters) || 4;
+if (BY_LENGTH.has(wanted)) return wanted;
+return LENGTHS.reduce((best, l) => (Math.abs(l - wanted) < Math.abs(best - wanted) ? l : best), LENGTHS[0]);
+}
+function checkPick(round, picked) {
+const target = round.second;
+const sofar = picked.map((t) => t.ch).join("");
+if (sofar.length > target.length) return { state: "wrong", at: target.length };
+if (!target.startsWith(sofar)) {
+let at = 0;
+while (at < sofar.length && sofar[at] === target[at]) at += 1;
+return { state: "wrong", at };
+}
+if (sofar.length === target.length) return { state: "correct" };
+return { state: "partial" };
+}
+function revealNext(round) {
+if (round.hintAt >= round.second.length) return null;
+const ch = round.second[round.hintAt];
+round.hintAt += 1;
+return { index: round.hintAt - 1, ch };
+}
+function buildRun(rng, count, lettersFor, used = new Set()) {
+const rounds = [];
+for (let i = 0; i < count; i += 1) {
+rounds.push(makeRound(rng, { letters: lettersFor(i), used }));
+}
+return rounds;
+}
+/* ── audio.js ─────────────────────────────────────────────── */
+let ctx = null;
+let master = null;
+let muted = false;
+function isMuted() {
+return muted;
+}
+function setMuted(next) {
+muted = !!next;
+if (master) master.gain.value = muted ? 0 : 0.5;
+}
+function unlock() {
+if (ctx) {
+if (ctx.state === "suspended") ctx.resume();
+return;
+}
+const Ctor = window.AudioContext || window.webkitAudioContext;
+if (!Ctor) return;
+ctx = new Ctor();
+master = ctx.createGain();
+master.gain.value = muted ? 0 : 0.5;
+master.connect(ctx.destination);
+}
+function tone({ freq, dur = 0.12, type = "sine", gain = 0.35, at = 0, slide = 0 }) {
+if (!ctx || muted) return;
+const t0 = ctx.currentTime + at;
+const osc = ctx.createOscillator();
+const env = ctx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq, t0);
+if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
+env.gain.setValueAtTime(0.0001, t0);
+env.gain.exponentialRampToValueAtTime(gain, t0 + 0.012);
+env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+osc.connect(env);
+env.connect(master);
+osc.start(t0);
+osc.stop(t0 + dur + 0.02);
+}
+function sfxSolve(combo = 1) {
+const step = Math.min(10, Math.max(1, combo));
+const root = 392 * Math.pow(2, (step - 1) / 12);
+tone({ freq: root, dur: 0.1, type: "triangle", gain: 0.3 });
+tone({ freq: root * 1.5, dur: 0.12, type: "triangle", gain: 0.24, at: 0.06 });
+if (combo >= 3) tone({ freq: root * 2, dur: 0.14, type: "sine", gain: 0.2, at: 0.12 });
+}
+function sfxWrong() {
+tone({ freq: 200, dur: 0.16, type: "sawtooth", gain: 0.22, slide: -90 });
+}
+function sfxTile() {
+tone({ freq: 620, dur: 0.045, type: "square", gain: 0.12 });
+}
+function sfxHint() {
+tone({ freq: 520, dur: 0.08, type: "sine", gain: 0.16 });
+tone({ freq: 700, dur: 0.1, type: "sine", gain: 0.14, at: 0.07 });
+}
+function sfxLevel() {
+[523, 659, 784, 1046].forEach((f, i) => tone({ freq: f, dur: 0.16, type: "triangle", gain: 0.22, at: i * 0.08 }));
+}
+function sfxBadge() {
+[784, 988, 1318].forEach((f, i) => tone({ freq: f, dur: 0.2, type: "sine", gain: 0.2, at: i * 0.1 }));
+}
+function sfxTick() {
+tone({ freq: 880, dur: 0.03, type: "square", gain: 0.08 });
+}
+function sfxOver() {
+[392, 330, 262].forEach((f, i) => tone({ freq: f, dur: 0.26, type: "sawtooth", gain: 0.2, at: i * 0.12 }));
+}
+/* ── save.js ─────────────────────────────────────────────── */
+const BLANK = {
+version: 1,
+best: { blitz: 0, daily: 0 },
+campaign: { level: 1, best: 0 },
+daily: { lastDate: "", streak: 0, history: {}, played: {} },
+badges: [],
+totals: { solves: 0, runs: 0, hints: 0 },
+muted: false,
+};
+let cache = null;
+function blankSave() {
+return JSON.parse(JSON.stringify(BLANK));
+}
+function loadSave() {
+if (cache) return cache;
+let parsed = null;
+try {
+const raw = localStorage.getItem(SAVE_KEY);
+if (raw) parsed = JSON.parse(raw);
+} catch (err) {
+parsed = null;
+}
+cache = merge(blankSave(), parsed);
+return cache;
+}
+function merge(base, incoming) {
+if (!incoming || typeof incoming !== "object") return base;
+for (const key of Object.keys(base)) {
+const value = incoming[key];
+if (value === undefined || value === null) continue;
+if (Array.isArray(base[key])) {
+if (Array.isArray(value)) base[key] = value.filter((v) => typeof v === "string");
+continue;
+}
+if (typeof base[key] === "object") {
+if (typeof value === "object" && !Array.isArray(value)) base[key] = merge(base[key], value);
+continue;
+}
+if (typeof value === typeof base[key]) base[key] = value;
+}
+return base;
+}
+function commit() {
+try {
+localStorage.setItem(SAVE_KEY, JSON.stringify(cache));
+} catch (err) {
+}
+return cache;
+}
+function patch(mutator) {
+const save = loadSave();
+mutator(save);
+return commit();
+}
+function recordRun(mode, score) {
+let improved = false;
+patch((save) => {
+save.totals.runs += 1;
+if (mode === "blitz" || mode === "daily") {
+if (score > (save.best[mode] || 0)) {
+save.best[mode] = score;
+improved = true;
+}
+}
+});
+return improved;
+}
+function addSolves(count) {
+patch((save) => {
+save.totals.solves += count;
+});
+}
+function addHints(count) {
+patch((save) => {
+save.totals.hints += count;
+});
+}
+function setCampaignLevel(level, bestStageScore) {
+patch((save) => {
+save.campaign.level = Math.max(save.campaign.level, level);
+save.campaign.best = Math.max(save.campaign.best, bestStageScore || 0);
+});
+}
+function recordDaily(score, clean, today = dateKey()) {
+const save = loadSave();
+const firstToday = !save.daily.played[today];
+if (!firstToday) return { streak: save.daily.streak, firstToday: false };
+let streak = 1;
+if (save.daily.lastDate) {
+const gap = daysBetween(save.daily.lastDate, today);
+streak = gap === 1 ? save.daily.streak + 1 : 1;
+}
+patch((s) => {
+s.daily.played[today] = { score, clean };
+s.daily.lastDate = today;
+s.daily.streak = streak;
+s.daily.history[today] = score;
+if (score > (s.best.daily || 0)) s.best.daily = score;
+const keys = Object.keys(s.daily.history).sort();
+while (keys.length > 30) {
+delete s.daily.history[keys.shift()];
+}
+});
+return { streak, firstToday: true };
+}
+function dailyPlayed(today = dateKey()) {
+const save = loadSave();
+return !!save.daily.played[today];
+}
+function unlockBadge(id) {
+const save = loadSave();
+if (save.badges.includes(id)) return false;
+patch((s) => {
+s.badges.push(id);
+});
+return true;
+}
+function badges() {
+return loadSave().badges.slice();
+}
+/* ── screen-menu.js ─────────────────────────────────────────────── */
+const CONTROLS = [
+["1 2 3", "start Blitz, Campaign or Daily"],
+["Tap or click", "a tile to add a letter"],
+["Backspace", "take the last letter back"],
+["Enter", "submit when the bar is full"],
+["→", "pass the word (costs a life in Blitz)"],
+];
+function menuScreen({ save, mode, actions }) {
+const best = save.best;
+const played = save.daily.played[dateKey()];
+const modeCard = (spec, extra) =>
+E(
+"button",
+{ class: "mode", onclick: () => actions.start(spec.id) },
+E("strong", { text: spec.label }),
+E("span", { text: spec.blurb }),
+E("span", { class: "best", text: extra }),
+);
+const badges = ACHIEVEMENTS.map((a) =>
+E("span", {
+class: save.badges.includes(a.id) ? "badge on" : "badge",
+text: (save.badges.includes(a.id) ? "★ " : "☆ ") + a.label,
+title: a.hint,
+}),
+);
+const progress = [];
+const cleared = save.campaign.level - 1;
+for (let i = 1; i <= 30; i += 1) {
+const done = i <= cleared;
+const now = i === save.campaign.level;
+progress.push(
+E("span", {
+class: `lvl${done ? " done" : ""}${now ? " now" : ""}${CAMPAIGN.isBoss(i) ? " boss" : ""}`,
+text: i,
+title: CAMPAIGN.isBoss(i) ? `Boss level ${i}` : `Level ${i}`,
+}),
+);
+}
+const node = E(
+"div",
+{ class: "card menu stage-enter" },
+E(
+"div",
+{ style: { display: "flex", alignItems: "baseline", gap: "14px", flexWrap: "wrap" } },
+E("h2", { text: "Fuse two halves into one word." }),
+E("p", {
+style: { margin: 0 },
+text: "A finished compound is split in two: the first half is shown, the letters of the second half are shuffled in the tray. Assemble them before the clock does.",
+}),
+),
+E(
+"div",
+{ class: "hero" },
+E(
+"div",
+{ class: "hero-word" },
+E("span", { class: "hw-known", text: "rain" }),
+E("span", { class: "hw-gap" }, E("span", { class: "hw-fill", text: "bow" })),
+),
+E(
+"div",
+{ class: "hero-side" },
+E("div", { class: "hero-clue", text: "“an arc of colour that appears after a storm”" }),
+E("div", {
+class: "hero-tag",
+text: "one round: read the clue, tap the letters of the hidden half in order",
+}),
+),
+E(
+"div",
+{ class: "hero-tiles" },
+...["B", "W", "O", "L", "E", "T"].map((ch) => E("span", { class: "hw-tile", text: ch })),
+),
+),
+E(
+"div",
+{ class: "modes" },
+modeCard(MODES.blitz, `Best ${fmt(best.blitz)}`),
+modeCard(MODES.campaign, `Level ${save.campaign.level} of ${MODES.campaign.totalLevels}`),
+modeCard(
+MODES.daily,
+played ? `Played today · streak ${save.daily.streak}` : `Streak ${save.daily.streak}`,
+),
+),
+E(
+"div",
+{ class: "grid2" },
+E(
+"div",
+{ class: "stat" },
+E("div", { class: "k", text: "Daily streak" }),
+E("div", { class: "v", text: `${save.daily.streak} day${save.daily.streak === 1 ? "" : "s"}` }),
+),
+E(
+"div",
+{ class: "stat" },
+E("div", { class: "k", text: "Compounds fused" }),
+E("div", { class: "v", text: fmt(save.totals.solves) }),
+),
+E(
+"div",
+{ class: "stat" },
+E("div", { class: "k", text: "Best daily" }),
+E("div", { class: "v", text: fmt(best.daily) }),
+),
+),
+E("div", { class: "legend" }, ...CONTROLS.map(([k, v]) => E("span", {}, E("kbd", { text: k }), " " + v))),
+E("div", { class: "badges" }, ...badges),
+E(
+"div",
+{},
+E("div", { class: "k", style: { marginBottom: "6px" }, text: "Campaign route (boss levels shown heavy)" }),
+E("div", { class: "levels" }, ...progress),
+),
+);
+function update() {
+}
+return { node, update };
+}
+/* ── screen-play.js ─────────────────────────────────────────────── */
+function playScreen(actions) {
+const known = E("span", { class: "known" });
+const gap = E("span", { class: "gap" });
+const clue = E("div", { class: "clue" });
+const wordline = E("div", { class: "wordline" }, known, gap);
+const comboFill = E("div", { class: "fill" });
+const comboX = E("span", { class: "x", text: "x1.0" });
+const comboLabel = E("span", { text: "combo" });
+const combo = E("div", { class: "combo" }, comboLabel, E("div", { class: "track" }, comboFill), comboX);
+const slots = E("div", { class: "slots" });
+const tray = E("div", { class: "tray" });
+const toastGlyph = E("span", { class: "glyph", text: "✓" });
+const toastText = E("span");
+const toast = E("div", { class: "toast" }, toastGlyph, toastText);
+const hintBtn = E("button", { class: "btn", onclick: () => actions.hint() }, "Hint");
+const clearBtn = E("button", { class: "btn ghost", onclick: () => actions.clear() }, "Clear");
+const skipBtn = E("button", { class: "btn ghost", onclick: () => actions.skip() }, "Reveal answer");
+const controls = E("div", { class: "controls" }, hintBtn, clearBtn, skipBtn, toast);
+const promptCard = E("div", { class: "card prompt" }, wordline, clue, combo);
+const playCard = E("div", { class: "card play" }, slots, tray, controls);
+const node = E("div", { class: "stage-enter play-wrap", style: { display: "grid", gap: "12px" } }, promptCard, playCard);
+let roundKey = null;
+let slotNodes = [];
+let tileNodes = new Map();
+let lastStatus = "";
+function buildRound(state) {
+const round = state.round;
+roundKey = round.answer + state.stamp;
+text(known, round.first);
+text(clue, "");
+clue.append(
+E("b", { text: "Clue: " }),
+round.clue,
+E("span", { class: "count", text: `${round.length} letters` }),
+);
+slots.replaceChildren();
+slotNodes = [];
+for (let i = 0; i < round.second.length; i += 1) {
+const node = E("div", { class: "slot" });
+slotNodes.push(node);
+slots.append(node);
+}
+tray.replaceChildren();
+tileNodes = new Map();
+for (const tile of round.tiles) {
+const btn = E(
+"button",
+{
+class: "tile",
+text: tile.ch.toUpperCase(),
+"aria-label": `letter ${tile.ch}`,
+onclick: () => actions.pick(tile),
+},
+);
+tileNodes.set(tile.key, btn);
+tray.append(btn);
+}
+}
+function update(state) {
+const round = state.round;
+if (!round) return; // a screen can be painted once before the first round exists
+if (roundKey !== round.answer + state.stamp) buildRound(state);
+const picked = state.picked;
+for (let i = 0; i < slotNodes.length; i += 1) {
+const node = slotNodes[i];
+const ch = i < picked.length ? picked[i].ch : i < round.hintAt ? round.second[i] : "";
+text(node, ch ? ch.toUpperCase() : "");
+classed(node, "filled", !!ch && i < picked.length);
+classed(node, "hinted", !!ch && i >= picked.length);
+classed(node, "good", state.status === "correct");
+classed(node, "bad", state.status === "wrong" && state.wrongAt === i);
+}
+gap.replaceChildren();
+for (let i = 0; i < round.second.length; i += 1) {
+const ch = i < picked.length ? picked[i].ch : i < round.hintAt ? round.second[i] : "·";
+gap.append(E("span", { class: i < picked.length ? "filled" : "rest", text: ch.toUpperCase() }));
+}
+const spent = new Set(picked.map((t) => t.key));
+for (const [key, node] of tileNodes) node.disabled = spent.has(key);
+const mult = state.multiplier;
+comboFill.style.width = `${Math.min(100, (state.combo / 10) * 100)}%`;
+text(comboX, `x${mult.toFixed(1)}`);
+text(comboLabel, state.combo > 1 ? `combo ${state.combo}` : "combo");
+hintBtn.disabled = round.hintAt >= round.second.length;
+if (state.status !== lastStatus) {
+lastStatus = state.status;
+if (state.status === "correct") {
+toast.className = "toast";
+text(toastGlyph, "✓");
+text(toastText, `${round.answer} · +${fmt(state.lastGain)}`);
+} else if (state.status === "wrong") {
+toast.className = "toast bad";
+text(toastGlyph, "✕");
+text(toastText, state.toast || "Not that letter — try again");
+} else if (state.status === "skipped") {
+toast.className = "toast bad";
+text(toastGlyph, "→");
+text(toastText, `Revealed: ${round.answer}`);
+} else {
+toast.className = "toast";
+text(toastGlyph, "·");
+text(toastText, state.toast || "Tap the letters in order");
+}
+}
+}
+return { node, update };
+}
+/* ── screen-result.js ─────────────────────────────────────────────── */
+function resultScreen({ summary, save, actions }) {
+const { mode, score, best, bestCombo, solved, hints, accuracy, newBest, badgesGained, streak } = summary;
+const stat = (k, v) =>
+E("div", { class: "stat" }, E("div", { class: "k", text: k }), E("div", { class: "v", text: v }));
+const againLabel =
+mode === "daily" ? "One run a day — come back tomorrow" : mode === "campaign" ? "Next level" : "Run it again";
+const badgeStrip = ACHIEVEMENTS.map((a) => {
+const on = save.badges.includes(a.id);
+const fresh = badgesGained.includes(a.id);
+return E("span", {
+class: on ? "badge on" : "badge",
+text: `${on ? "★ " : "☆ "}${a.label}${fresh ? " · new" : ""}`,
+title: a.hint,
+});
+});
+const node = E(
+"div",
+{ class: "card result stage-enter" },
+E(
+"div",
+{ class: "score" },
+E("small", { text: `${mode} run · ${newBest ? "new personal best" : "personal best " + fmt(best)}` }),
+fmt(score),
+),
+E(
+"div",
+{ class: "grid2" },
+stat("Solved", `${solved}`),
+stat("Best combo", `x${bestCombo}`),
+stat("Accuracy", `${Math.round(accuracy * 100)}%`),
+stat("Hints used", `${hints}`),
+stat("Personal best", fmt(best)),
+...(mode === "daily" ? [stat("Daily streak", `${streak} day${streak === 1 ? "" : "s"}`)] : []),
+),
+E("div", { class: "badges" }, ...badgeStrip),
+E(
+"div",
+{ class: "controls" },
+E("button", { class: "btn primary", onclick: () => actions.again() }, againLabel),
+E("button", { class: "btn", onclick: () => actions.menu() }, "Back to modes"),
+),
+);
+return { node, update() {} };
+}
+/* ── game.js ─────────────────────────────────────────────── */
+function createGame(root, opts = {}) {
+const save = loadSave();
+setMuted(!!save.muted);
+const state = {
+screen: "menu",
+mode: "blitz",
+seed: opts.seed || dateSeed(),
+rng: mulberry32(opts.seed || dateSeed()),
+used: new Set(),
+round: null,
+stamp: 0,
+picked: [],
+status: "idle",
+wrongAt: -1,
+toast: "",
+lastGain: 0,
+combo: 0,
+bestCombo: 0,
+score: 0,
+solved: 0,
+hints: 0,
+attempts: 0,
+level: save.campaign.level,
+stageSolved: 0,
+stageWords: MODES.campaign.wordsPerLevel,
+timeLeft: 0,
+lives: 0,
+running: false,
+hintThisRound: false,
+skippedThisRound: false,
+};
+Object.defineProperty(state, "multiplier", {
+get: () => Math.min(COMBO.max, 1 + COMBO.step * Math.max(0, state.combo - 1)),
+enumerable: true,
+});
+const scorePill = E("span", { class: "pill" }, E("span", { class: "k", text: "score" }), E("strong", { text: "0" }));
+const timePill = E("span", { class: "pill" }, E("span", { class: "k", text: "time" }), E("strong", { text: "0:00" }));
+const livesPill = E("span", { class: "pill" }, E("span", { class: "k", text: "lives" }), E("span", { class: "lives", text: "♥♥♥" }));
+const streakLabel = E("span", { class: "k", text: "streak" });
+const streakPill = E("span", { class: "pill" }, streakLabel, E("strong", { text: "0" }));
+const muteBtn = E("button", { class: "icon-btn", title: "Sound on/off", onclick: toggleMute }, "♪");
+const homeBtn = E("button", { class: "icon-btn", title: "Back to modes", onclick: () => showMenu() }, "⌂");
+const stats = E("div", { class: "stats" }, scorePill, timePill, livesPill, streakPill, muteBtn, homeBtn);
+const stage = E("div", { class: "stage" });
+const footInfo = E("span", { text: "loading word bank…" });
+const footCase = E("span", { class: "spacer" });
+const shell = E(
+"div",
+{ class: "shell" },
+E(
+"div",
+{ class: "bar" },
+E(
+"div",
+{ class: "brand" },
+E("h1", {}, "Fuse", E("em", { text: "Word" }), " 2"),
+E("span", { class: "tag", text: "compound word battle" }),
+),
+stats,
+),
+stage,
+E("div", { class: "foot" }, footInfo, footCase),
+);
+root.append(shell);
+let screen = null;
+function setScreen(next) {
+if (screen) screen.node.remove();
+screen = next;
+stage.replaceChildren(next.node);
+next.update(state);
+}
+function updateBar() {
+text(scorePill.lastChild, fmt(state.score));
+text(timePill.lastChild, clock(state.timeLeft));
+classed(timePill, "is-low", state.mode === "blitz" && state.timeLeft <= 10 && state.running);
+text(livesPill.lastChild, "♥".repeat(Math.max(0, state.lives)) + "♡".repeat(Math.max(0, MODES.blitz.lives - state.lives)));
+classed(livesPill, "is-low", state.lives <= 1);
+if (state.mode === "campaign" && state.screen !== "menu") {
+text(streakLabel, "level");
+text(streakPill.lastChild, `${state.level}/${MODES.campaign.totalLevels}`);
+} else {
+text(streakLabel, "streak");
+text(streakPill.lastChild, String(save.daily.streak));
+}
+text(muteBtn, isMuted() ? "🔇" : "♪");
+const idle = state.screen === "menu" || state.screen === "result";
+scorePill.style.display = state.screen === "menu" ? "none" : "";
+timePill.style.display = state.mode === "blitz" && !idle ? "" : "none";
+livesPill.style.display = state.mode === "blitz" && !idle ? "" : "none";
+streakPill.style.display = (state.mode === "daily" || state.mode === "campaign") && !idle ? "" : "none";
+if (state.round && state.screen === "play") {
+text(footInfo, `${MODES[state.mode].label} · ${state.round.length}-letter answers · ${save.totals.solves} fused all time`);
+text(footCase, state.mode === "campaign" ? `Level ${state.level}/100` : `seed ${state.seed}`);
+} else {
+text(footInfo, "Tap a mode to start · keyboard works everywhere");
+text(footCase, "");
+}
+}
+function toggleMute() {
+unlock();
+setMuted(!isMuted());
+save.muted = isMuted();
+try {
+localStorage.setItem("fuseword2.save.v1", JSON.stringify(save));
+} catch (err) {
+}
+updateBar();
+}
+function showMenu() {
+state.screen = "menu";
+state.running = false;
+state.round = null;
+stopClock();
+setScreen(menuScreen({ save, actions: { start: startMode } }));
+updateBar();
+}
+function startMode(modeId) {
+unlock();
+state.mode = modeId;
+state.score = 0;
+state.solved = 0;
+state.hints = 0;
+state.attempts = 0;
+state.combo = 0;
+state.bestCombo = 0;
+state.used = new Set();
+state.picked = [];
+state.status = "idle";
+state.toast = "";
+state.stamp = 0;
+state.seed = modeId === "daily" ? dateSeed() : (opts.seed || dateSeed()) + Math.floor(Math.random() * 99999);
+state.rng = mulberry32(state.seed);
+if (modeId === "blitz") {
+state.timeLeft = MODES.blitz.seconds;
+state.lives = MODES.blitz.lives;
+}
+if (modeId === "campaign") {
+state.level = Math.max(1, save.campaign.level);
+state.stageSolved = 0;
+state.stageWords = CAMPAIGN.wordsForLevel(state.level);
+}
+if (modeId === "daily" && dailyPlayed()) {
+state.toast = "Already played today — the seed changes at midnight.";
+}
+state.screen = "play";
+state.running = true;
+nextRound();
+setScreen(playScreen({ pick: pickTile, hint: useHint, clear: clearPick, skip: skipRound }));
+if (modeId === "blitz") startClock();
+updateBar();
+}
+function lettersForRound() {
+if (state.mode === "campaign") {
+const base = CAMPAIGN.lettersForLevel(state.level);
+const order = LENGTHS.filter((l) => l <= base + 1);
+return order[Math.min(order.length - 1, Math.floor(state.rng() * order.length))];
+}
+if (state.mode === "daily") {
+const order = LENGTHS;
+return order[Math.floor(state.rng() * order.length)];
+}
+const ramp = Math.min(LENGTHS.length - 1, Math.floor(state.solved / 4));
+return LENGTHS[Math.min(ramp, LENGTHS.length - 1)];
+}
+function nextRound() {
+state.round = makeRound(state.rng, { letters: lettersForRound(), used: state.used });
+state.stamp += 1;
+state.picked = [];
+state.status = "idle";
+state.wrongAt = -1;
+state.hintThisRound = false;
+state.skippedThisRound = false;
+state.toast = "";
+if (screen && screen.update) screen.update(state);
+updateBar();
+}
+function pickTile(tile) {
+if (!state.running || !state.round) return;
+if (state.status === "correct") return;
+if (state.picked.length >= state.round.second.length) return;
+if (state.picked.some((t) => t.key === tile.key)) return;
+const candidate = state.picked.concat([tile]);
+const verdict = checkPick(state.round, candidate);
+if (verdict.state === "wrong") {
+state.attempts += 1;
+state.status = "wrong";
+state.wrongAt = verdict.at;
+state.toast = "That letter breaks the word — it stays in the tray";
+if (COMBO.breakOnWrong) state.combo = 0;
+sfxWrong();
+shakeStage();
+screen.update(state);
+updateBar();
+return;
+}
+state.picked = candidate;
+state.status = verdict.state === "correct" ? "correct" : "partial";
+state.wrongAt = -1;
+if (verdict.state === "correct") {
+solveRound();
+} else {
+sfxTile();
+screen.update(state);
+}
+}
+function shakeStage() {
+const card = stage.querySelector(".card");
+if (!card) return;
+card.animate(
+[{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }],
+{ duration: 240, easing: "ease-out" },
+);
+}
+function clearPick() {
+if (!state.running || !state.round || state.status === "correct") return;
+state.picked = [];
+state.status = "idle";
+state.wrongAt = -1;
+state.toast = "";
+screen.update(state);
+}
+function useHint() {
+if (!state.running || !state.round || state.status === "correct") return;
+const reveal = revealNext(state.round);
+if (!reveal) return;
+state.hintThisRound = true;
+state.hints += 1;
+addHints(1);
+sfxHint();
+state.status = state.picked.length ? "partial" : "idle";
+state.toast = `Hint: position ${reveal.index + 1} is ${reveal.ch.toUpperCase()} · this round scores half`;
+screen.update(state);
+updateBar();
+}
+function skipRound() {
+if (!state.running || !state.round || state.status === "correct") return;
+state.status = "skipped";
+state.toast = `It was ${state.round.answer}`;
+state.combo = 0;
+state.attempts += 1;
+sfxWrong();
+if (state.mode === "blitz") {
+state.lives -= 1;
+if (state.lives <= 0) {
+updateBar();
+finishRun("out of lives");
+return;
+}
+}
+screen.update(state);
+updateBar();
+window.setTimeout(() => {
+if (state.running) advance("skip");
+}, 720);
+}
+function solveRound() {
+const round = state.round;
+state.combo = Math.max(1, state.combo + 1);
+state.bestCombo = Math.max(state.bestCombo, state.combo);
+const spec = MODES[state.mode];
+const base = spec.basePoints + spec.pointsPerTile * (round.length - 3);
+const gain = Math.round(base * (state.hintThisRound ? 0.5 : 1) * state.multiplier);
+state.lastGain = gain;
+state.score += gain;
+state.solved += 1;
+addSolves(1);
+if (state.mode === "blitz") state.timeLeft = Math.min(spec.seconds, state.timeLeft + spec.secondsPerSolve);
+sfxSolve(state.combo);
+const slot = stage.querySelector(".slots");
+if (slot) {
+const rect = slot.getBoundingClientRect();
+const host = stage;
+floatText(host, rect.left - host.getBoundingClientRect().left + rect.width / 2 - 20, rect.top - host.getBoundingClientRect().top - 4, `+${gain}`);
+}
+checkLiveBadges();
+screen.update(state);
+updateBar();
+window.setTimeout(() => {
+if (state.running) advance("solve");
+}, 460);
+}
+function advance(kind) {
+if (state.mode === "campaign") {
+nextCampaignRound(kind);
+return;
+}
+if (state.mode === "daily" && state.solved >= DAILY.wordsPerRun) {
+finishRun("daily complete");
+return;
+}
+nextRound();
+}
+function nextCampaignRound(kind) {
+if (kind === "solve") state.stageSolved += 1;
+const index = state.stageSolved + (kind === "solve" ? 0 : 1);
+if (index >= state.stageWords) {
+const need = Math.ceil(state.stageWords * CAMPAIGN.passRatio);
+const passed = state.stageSolved >= need;
+if (!passed) {
+finishRun(`level ${state.level} failed — needed ${need} of ${state.stageWords}`);
+return;
+}
+const cleared = state.level;
+setCampaignLevel(cleared + 1, state.score);
+if (cleared === 10 || cleared === 50) unlockBadge(cleared === 10 ? "level-10" : "level-50");
+sfxLevel();
+state.level = Math.min(MODES.campaign.totalLevels, cleared + 1);
+state.stageSolved = 0;
+state.stageWords = CAMPAIGN.wordsForLevel(state.level);
+state.toast = cleared >= MODES.campaign.totalLevels ? "All 100 levels cleared" : `Level ${cleared} cleared — level ${state.level} · ${CAMPAIGN.isBoss(state.level) ? "boss word incoming" : "keep going"}`;
+if (cleared >= MODES.campaign.totalLevels) {
+finishRun("campaign complete");
+return;
+}
+nextRound();
+return;
+}
+nextRound();
+}
+function checkLiveBadges() {
+unlockBadge("first-solve");
+if (state.mode === "blitz" && state.combo >= 5) unlockBadge("combo-5");
+if (state.mode === "blitz" && state.combo >= 10) unlockBadge("combo-10");
+}
+let ticker = null;
+let lastTick = 0;
+function startClock() {
+stopClock();
+lastTick = performance.now();
+ticker = window.setInterval(() => {
+const now = performance.now();
+const dt = (now - lastTick) / 1000;
+lastTick = now;
+state.timeLeft = Math.max(0, state.timeLeft - dt);
+if (state.running && state.timeLeft <= 5.02 && Math.floor(state.timeLeft) !== Math.floor(state.timeLeft + dt)) {
+sfxTick();
+}
+text(timePill.lastChild, clock(state.timeLeft));
+classed(timePill, "is-low", state.timeLeft <= 10);
+if (state.timeLeft <= 0 && state.running) {
+stopClock();
+finishRun("time up");
+}
+}, 100);
+}
+function stopClock() {
+if (ticker) window.clearInterval(ticker);
+ticker = null;
+}
+function finishRun(reason) {
+if (!state.running && state.screen === "result") return;
+state.running = false;
+stopClock();
+const snapshotBefore = state.runBadges ? state.runBadges.slice() : save.badges.slice();
+let newBest = false;
+let streak = save.daily.streak;
+if (state.mode === "blitz") {
+newBest = recordRun("blitz", state.score);
+if (state.score >= 1500) unlockBadge("blitz-1500");
+} else if (state.mode === "daily") {
+const res = recordDaily(state.score, state.hints === 0);
+streak = res.streak;
+if (state.hints === 0 && state.solved >= DAILY.wordsPerRun) unlockBadge("daily-perfect");
+if (streak >= 3) unlockBadge("streak-3");
+newBest = state.score >= (save.best.daily || 0);
+} else {
+newBest = state.score >= (save.campaign.best || 0);
+setCampaignLevel(state.level, state.score);
+}
+const badgesGained = save.badges.filter((b) => !snapshotBefore.includes(b));
+if (badgesGained.length) window.setTimeout(() => sfxBadge(), 260);
+const summary = {
+mode: state.mode,
+score: state.score,
+best: state.mode === "blitz" ? save.best.blitz : state.mode === "daily" ? save.best.daily : save.campaign.best,
+bestCombo: state.bestCombo,
+solved: state.solved,
+hints: state.hints,
+accuracy: state.solved + state.attempts > 0 ? state.solved / (state.solved + state.attempts) : state.solved > 0 ? 1 : 0,
+newBest,
+badgesGained,
+streak,
+reason,
+};
+state.screen = "result";
+state.round = null;
+sfxOver();
+setScreen(
+resultScreen({
+summary,
+save,
+actions: {
+again: () => (state.mode === "daily" && dailyPlayed() ? showMenu() : startMode(state.mode)),
+menu: showMenu,
+},
+}),
+);
+updateBar();
+text(footInfo, `Run over: ${reason} · ${MODES[state.mode].label}`);
+text(footCase, `seed ${state.seed}`);
+}
+function handleKey(raw) {
+const key = String(raw || "");
+if (key === "Escape") {
+showMenu();
+return;
+}
+if (state.screen === "menu") {
+if (key === "1") startMode("blitz");
+else if (key === "2") startMode("campaign");
+else if (key === "3") startMode("daily");
+return;
+}
+if (state.screen === "result") {
+if (key === "Enter" || key === " ") showMenu();
+return;
+}
+if (state.screen !== "play" || !state.round || !state.running) return;
+if (key === "Backspace") {
+state.picked.pop();
+state.status = state.picked.length ? "partial" : "idle";
+state.wrongAt = -1;
+screen.update(state);
+return;
+}
+if (key === "ArrowRight") {
+skipRound();
+return;
+}
+if (key === "Enter" && state.picked.length === state.round.second.length) {
+const verdict = checkPick(state.round, state.picked);
+if (verdict.state === "correct") solveRound();
+return;
+}
+if (/^[a-z]$/i.test(key)) {
+const want = key.toLowerCase();
+const tile = state.round.tiles.find(
+(t) => t.ch === want && !state.picked.some((p) => p.key === t.key),
+);
+if (tile) pickTile(tile);
+}
+}
+async function autoSolveOne() {
+const round = state.round;
+if (!round) return;
+for (const ch of round.second) {
+const tile = round.tiles.find((t) => t.ch === ch && !state.picked.some((p) => p.key === t.key));
+if (!tile) break;
+pickTile(tile);
+}
+await wait(520);
+}
+function wait(ms) {
+return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+async function runShot(kind) {
+if (kind === "start") {
+showMenu();
+return;
+}
+startMode("blitz");
+if (kind === "play") {
+await autoSolveOne();
+await autoSolveOne();
+await autoSolveOne();
+const round = state.round;
+for (const ch of round.second.slice(0, Math.max(1, round.second.length - 1))) {
+const tile = round.tiles.find((t) => t.ch === ch && !state.picked.some((p) => p.key === t.key));
+if (tile) pickTile(tile);
+}
+state.timeLeft = 37.4;
+text(timePill.lastChild, clock(state.timeLeft));
+screen.update(state);
+return;
+}
+if (kind === "end") {
+await autoSolveOne();
+await autoSolveOne();
+await autoSolveOne();
+await autoSolveOne();
+finishRun("time up");
+}
+}
+state.runBadges = save.badges.slice();
+const kickoff = setTimeout(() => {}, 0);
+clearTimeout(kickoff);
+if (opts.shot) {
+runShot(opts.shot);
+} else {
+showMenu();
+}
+updateBar();
+return { state, save, showMenu, startMode, handleKey, finishRun, runShot };
+}
+/* ── main.js ─────────────────────────────────────────────── */
+const params = new URLSearchParams(location.search);
+const shot = params.get("shot");
+const seedParam = params.get("seed");
+const seed = seedParam ? Number(seedParam) : undefined;
+const root = document.getElementById("app") || document.body;
+const game = createGame(root, { shot, seed });
+window.__fuse = game;
+window.addEventListener("keydown", (event) => {
+const tag = (event.target && event.target.tagName) || "";
+if (tag === "INPUT" || tag === "TEXTAREA") return;
+if (event.metaKey || event.ctrlKey || event.altKey) return;
+if (event.key === " " || event.key === "Enter" || event.key === "Backspace") event.preventDefault();
+game.handleKey(event.key);
+});
+document.addEventListener("visibilitychange", () => {
+if (document.hidden && game.state.running && game.state.mode === "blitz") {
+game.state.toast = "paused — come back to the clock";
+}
+});
+</script>
+</body>
+</html>

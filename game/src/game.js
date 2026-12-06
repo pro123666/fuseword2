@@ -5,38 +5,8 @@
  * screen is a pure function of it. The clock is the only thing on a timer, and it only touches the
  * pill text and the game-over check, so nothing else can drift.
  */
-import { E, text, classed, clock, fmt, floatText } from "./dom.js";
-import { MODES, COMBO, CAMPAIGN, DAILY } from "./config.js";
-import { mulberry32, dateSeed, shuffle } from "./rng.js";
-import { makeRound, checkPick, revealNext, LENGTHS } from "./puzzle.js";
-import {
-  loadSave,
-  recordRun,
-  recordDaily,
-  addSolves,
-  addHints,
-  setCampaignLevel,
-  unlockBadge,
-  dailyPlayed,
-} from "./save.js";
-import { menuScreen } from "./screen-menu.js";
-import { playScreen } from "./screen-play.js";
-import { resultScreen } from "./screen-result.js";
-import {
-  isMuted,
-  setMuted,
-  unlock,
-  sfxSolve,
-  sfxWrong,
-  sfxTile,
-  sfxHint,
-  sfxLevel,
-  sfxBadge,
-  sfxTick,
-  sfxOver,
-} from "./audio.js";
 
-export function createGame(root, opts = {}) {
+function createGame(root, opts = {}) {
   const save = loadSave();
   setMuted(!!save.muted);
 

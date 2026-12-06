@@ -5,9 +5,6 @@
  * manual: what the game is (a compound word), how you play it (tap or type), and what the three
  * modes actually change. The best scores and the badge strip are the retention hooks.
  */
-import { E, fmt } from "./dom.js";
-import { MODES, ACHIEVEMENTS, CAMPAIGN } from "./config.js";
-import { dateKey } from "./rng.js";
 
 const CONTROLS = [
   ["1 2 3", "start Blitz, Campaign or Daily"],
@@ -17,7 +14,7 @@ const CONTROLS = [
   ["→", "pass the word (costs a life in Blitz)"],
 ];
 
-export function menuScreen({ save, mode, actions }) {
+function menuScreen({ save, mode, actions }) {
   const best = save.best;
   const played = save.daily.played[dateKey()];
 

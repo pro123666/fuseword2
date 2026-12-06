@@ -10,7 +10,7 @@
  * invariants (no repeated compound, second half 3 to 8 letters, clue never contains the answer
  * half, every letter of the half present in its own tile set) before any of this ships.
  */
-export const WORDS = [
+const WORDS = [
   // ── weather and sky ──────────────────────────────────────────────────────────
   ["rain","bow","the arc of colour that appears when the sun comes out after rain"],
   ["sun","flower","a tall yellow bloom that turns to follow the sun"],

@@ -44,11 +44,11 @@ game: three letters to learn, one idea to master.
 ## Run it
 
 ```sh
-# open the single-file build in any browser — no server, no network, no build step
+# just open it — no server, no network, no build step
 start game/index.html          # macOS: open game/index.html
 
-# or rebuild it from the ES modules in game/src/ after editing them
-node tools/build.mjs
+# optional: fold the same game into one shareable file
+node tools/build.mjs           # writes dist/fuseword2.html (~82 KB, everything inline)
 
 # the checks used while building it
 node tools/check-words.mjs     # word-bank invariants (526 compounds, no dead entries)
@@ -56,18 +56,23 @@ node tools/test-logic.mjs      # 18,749 pure-logic assertions
 node tools/shoot.mjs           # headless Edge: real key presses, 4 screenshots, network audit
 ```
 
-`game/index.html` is generated: `tools/build.mjs` inlines the twelve modules in
-`game/src/` into one file with no imports and no network references (82 KB total).
-Edit the modules, never the build output. `vendor/makefun-game.ts` and `main.ts`/
-`serve.ts`/`shots.json` are the kit's dossier + preview harness, untouched.
+`game/index.html` is deliberately tiny: it links `src/style.css` and loads the twelve
+scripts in `game/src/` in dependency order. They are **classic scripts, not modules**,
+because browsers refuse `import` over `file://` and the game has to open by double-click.
+Every file keeps its own job, so the source outline reads as a map of the game rather
+than one wall of code; `dist/fuseword2.html` is the same thing folded flat for sharing.
+`vendor/makefun-game.ts` and `main.ts`/`serve.ts`/`shots.json` are the kit's dossier
+and preview harness, untouched.
 
 ## Layout
 
 ```
-game/src/     config, rng, words, puzzle, dom, audio, save, screen-menu,
-              screen-play, screen-result, game (the only module that owns state), main
-game/         index.html (built single file)
-tools/        build (inline modules), check-words, test-logic, shoot (headless Edge)
+game/src/     rng, bank (526 compounds), config, dom, puzzle, audio, save,
+              screen-menu, screen-play, screen-result, game (the only file that
+              owns state), main — twelve classic scripts, one job each
+game/         index.html (1.5 KB shell: one stylesheet, twelve script tags)
+dist/         fuseword2.html (the same game folded into one file, for sharing)
+tools/        check-words, test-logic, shoot (headless Edge), build, modular
 screenshots/  1280x800 captures: menu, blitz mid-round, campaign, run result
 ```
 

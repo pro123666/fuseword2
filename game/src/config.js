@@ -6,7 +6,7 @@
  * Nothing here reads the DOM or the clock; game.js owns that.
  */
 
-export const MODES = {
+const MODES = {
   blitz: {
     id: "blitz",
     label: "Blitz",
@@ -45,9 +45,9 @@ export const MODES = {
 };
 
 /** Tile count of the answer half → which level band may use it. 3 letters is level 1. */
-export const DIFFICULTY_BY_LETTERS = { 3: 1, 4: 1, 5: 1, 6: 2, 7: 3, 8: 4 };
+const DIFFICULTY_BY_LETTERS = { 3: 1, 4: 1, 5: 1, 6: 2, 7: 3, 8: 4 };
 
-export const COMBO = {
+const COMBO = {
   /** multiplier = 1 + step * (combo - 1), capped. Combo 1 → 1x, combo 8 → 4.5x at 0.5. */
   step: 0.5,
   max: 6,
@@ -55,7 +55,7 @@ export const COMBO = {
   breakOnWrong: true,
 };
 
-export const CAMPAIGN = {
+const CAMPAIGN = {
   /** Sixteen-level bands walk the hidden half from 3 letters up to 8 by level 81. */
   lettersForLevel(level) {
     const band = Math.floor((level - 1) / 16);
@@ -71,14 +71,14 @@ export const CAMPAIGN = {
   passRatio: 2 / 3,
 };
 
-export const DAILY = {
+const DAILY = {
   wordsPerRun: 10,
   /** How many past days of results are kept for the streak strip. */
   historyDays: 7,
 };
 
 /** Colour-blind safe: every state also carries a glyph and a border style, never hue alone. */
-export const PALETTE = {
+const PALETTE = {
   ink: "#12141a",
   paper: "#f4f1e8",
   panel: "#ffffff",
@@ -90,10 +90,10 @@ export const PALETTE = {
   muted: "#6b6455",
 };
 
-export const SAVE_KEY = "fuseword2.save.v1";
+const SAVE_KEY = "fuseword2.save.v1";
 
 /** Achievement table: id, label, and the one-line rule the player is told up front. */
-export const ACHIEVEMENTS = [
+const ACHIEVEMENTS = [
   { id: "first-solve", label: "First fuse", hint: "Solve one compound." },
   { id: "combo-5", label: "Chain x5", hint: "Reach a 5 combo in Blitz." },
   { id: "combo-10", label: "Chain x10", hint: "Reach a 10 combo in Blitz." },

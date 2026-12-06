@@ -6,10 +6,8 @@
  * tomorrow's daily). Nothing here is animated on a timer, so a screenshot taken at any moment is
  * readable.
  */
-import { E, fmt } from "./dom.js";
-import { ACHIEVEMENTS } from "./config.js";
 
-export function resultScreen({ summary, save, actions }) {
+function resultScreen({ summary, save, actions }) {
   const { mode, score, best, bestCombo, solved, hints, accuracy, newBest, badgesGained, streak } = summary;
 
   const stat = (k, v) =>

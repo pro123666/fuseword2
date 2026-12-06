@@ -4,7 +4,7 @@
  */
 
 /** E("div", { class: "card", onclick }, child, child …) → element. Style objects are allowed. */
-export function E(tag, attrs = {}, ...kids) {
+function E(tag, attrs = {}, ...kids) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs || {})) {
     if (value === undefined || value === null || value === false) continue;
@@ -23,35 +23,35 @@ export function E(tag, attrs = {}, ...kids) {
   return node;
 }
 
-export function clear(node) {
+function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
   return node;
 }
 
-export function text(node, value) {
+function text(node, value) {
   const next = String(value);
   if (node.textContent !== next) node.textContent = next;
   return node;
 }
 
-export function classed(node, name, on) {
+function classed(node, name, on) {
   node.classList.toggle(name, !!on);
   return node;
 }
 
 /** 0 → "0", 1234 → "1,234": scores are read at a glance, so group them. */
-export function fmt(n) {
+function fmt(n) {
   return Math.round(n).toLocaleString("en-US");
 }
 
 /** "MM:SS" for the blitz clock. */
-export function clock(seconds) {
+function clock(seconds) {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 /** A score that floats up from a tile and fades. Purely decorative, never blocks a click. */
-export function floatText(host, x, y, label, kind = "good") {
+function floatText(host, x, y, label, kind = "good") {
   const node = E("span", { class: "float", text: label, style: { left: `${x}px`, top: `${y}px` } });
   if (kind === "bad") node.style.color = "var(--bad)";
   host.append(node);
@@ -59,7 +59,7 @@ export function floatText(host, x, y, label, kind = "good") {
 }
 
 /** Trap the pointer inside the stage for the floating numbers. */
-export function stageOrigin(host) {
+function stageOrigin(host) {
   const rect = host.getBoundingClientRect();
   return { rect, host };
 }
