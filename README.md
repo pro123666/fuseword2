@@ -1,11 +1,20 @@
-[![make.fun · u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
-[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/pro123666/fuseword2/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
-[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/pro123666/fuseword2/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
-
 # FuseWord 2 — Compound Word Battle
 
-A word game built for the make.fun bounty **“Build a Word Game People Want to Play”**:
-<https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01>
+**A fast-paced offline puzzle: complete English compound words in Blitz, Campaign or Daily.**
+
+![FuseWord 2 gameplay: clue, letter tray, score and combo](screenshots/2-blitz.png)
+
+**Play offline in seconds**
+
+1. [Open the standalone HTML file on GitHub](https://github.com/pro123666/fuseword2/blob/main/dist/fuseword2.html).
+2. Use GitHub's download button (or [save the raw HTML link](https://raw.githubusercontent.com/pro123666/fuseword2/main/dist/fuseword2.html) as `fuseword2.html`).
+3. Open the saved file in a desktop browser. No server, account or internet connection is required.
+
+Start with one 60-second Blitz round, or try Campaign or Daily.
+
+> 中文：看线索和前半个词，拼出英语复合词。支持限时挑战、100 关闯关和每日挑战；下载单文件即可在电脑浏览器离线体验。
+
+[Earlier version](https://github.com/pro123666/fuseword) · [More projects](https://github.com/pro123666/my-portfolio)
 
 ## The wordplay
 
@@ -75,6 +84,19 @@ dist/         fuseword2.html (the same game folded into one file, for sharing)
 tools/        check-words, test-logic, shoot (headless Edge), build, modular
 screenshots/  1280x800 captures: menu, blitz mid-round, campaign, run result
 ```
+
+## Engineering notes
+
+The source is organized as twelve classic scripts, while the standalone HTML is kept in `dist/`. This preserves the double-click experience. The project's documented packaging rehearsal reduced the competition dossier from 163,757 to 103,549 bytes (36.8%) and eliminated three truncated files. This measures the dossier, not game size or runtime speed.
+
+## Competition history
+
+A word game built for the make.fun bounty **“Build a Word Game People Want to Play”**:
+<https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01>
+
+[![make.fun · u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/pro123666/fuseword2/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/pro123666/fuseword2/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
 ---
 
